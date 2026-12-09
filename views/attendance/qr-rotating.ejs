@@ -428,8 +428,28 @@
         // Fetch new token from server
         async function fetchNewToken() {
             try {
-                const response = await fetch(`/qr-attendance/session/${sessionId}/token`);
+                console.log(`Fetching token from: /qr-attendance/session/${sessionId}/token`);
+                const response = await fetch(`/qr-attendance/session/${sessionId}/token`, {
+                    credentials: 'same-origin', // Include cookies in request
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                // Check if response is HTML (login redirect)
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('text/html')) {
+                    console.error('Received HTML instead of JSON - probably redirected to login');
+                    document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Session expired. Please <a href="/login">login again</a>.</p>';
+                    clearIntervals();
+                    return;
+                }
+                
                 const data = await response.json();
+                console.log('Response data:', data);
 
                 if (data.success) {
                     currentToken = data.token;
@@ -440,10 +460,15 @@
                     if (data.message.includes('expired') || data.message.includes('ended')) {
                         clearIntervals();
                         showSessionExpired();
+                    } else {
+                        document.getElementById('loadingSpinner').innerHTML = `<p style="color:red;padding:20px;">Error: ${data.message}</p>`;
                     }
                 }
             } catch (error) {
                 console.error('Error fetching token:', error);
+                // Show error on page
+                document.getElementById('qrCodeImage').alt = 'Error loading QR code';
+                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Failed to load QR code. Check console for details.</p>';
             }
         }
 

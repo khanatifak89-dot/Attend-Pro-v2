@@ -117,10 +117,20 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
 router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, res) => {
     const { sessionId } = req.params;
     
+    // Debug logging
+    logger.info('Token request received', {
+        sessionId,
+        userId: req.user?.USER_ID,
+        userRole: req.user?.ROLE,
+        hasSession: !!req.session,
+        cookies: Object.keys(req.cookies || {})
+    });
+    
     // Find session
     const session = await AttendanceSession.findByPk(sessionId);
     
     if (!session) {
+        logger.warn('Session not found', { sessionId });
         return res.status(404).json({ 
             success: false, 
             message: 'Session not found' 
@@ -129,6 +139,7 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
     
     // Check if session is active
     if (!session.isActive()) {
+        logger.warn('Session inactive', { sessionId, isActive: session.IS_ACTIVE, expiresAt: session.EXPIRES_AT });
         return res.status(400).json({ 
             success: false, 
             message: 'Session has expired or ended' 
@@ -137,6 +148,11 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
     
     // Check access (only teacher who started or admin)
     if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
+        logger.warn('Access denied to token', {
+            sessionId,
+            userId: req.user.USER_ID,
+            startedBy: session.STARTED_BY
+        });
         return res.status(403).json({ 
             success: false, 
             message: 'Access denied' 
@@ -147,6 +163,8 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
     const nowMs = Date.now();
     const slice = sliceIndex(nowMs);
     const token = makeToken(session.SECRET, session.CLASS_ID, slice);
+    
+    logger.info('Token generated successfully', { sessionId, slice });
     
     res.json({
         success: true,
