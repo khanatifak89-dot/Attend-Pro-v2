@@ -15,12 +15,9 @@
             <p><%= classDetail.SUBJECT %> • <%= classDetail.BRANCH %> • <%= classDetail.YEAR %></p>
         </div>
         <div class="header-actions">
-            <button onclick="startRotatingQRSession()" class="btn btn-success" title="Start rotating QR code session (secure)" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; font-weight: 600;">
-                <i class="fas fa-sync"></i> Start Rotating QR
+            <button onclick="startRotatingQRSession()" class="btn btn-primary" title="Start QR code attendance session">
+                <i class="fas fa-qrcode"></i> Start QR Attendance
             </button>
-            <a href="/attendance/qr/<%= classDetail.CLASS_ID %>" class="btn btn-secondary" title="Old static QR code (less secure)">
-                <i class="fas fa-qrcode"></i> Static QR
-            </a>
             <button onclick="autoMarkAbsentToday()" class="btn btn-warning" title="Mark all unmarked students as absent for today">
                 <i class="fas fa-user-slash"></i> Auto Mark Absent
             </button>
