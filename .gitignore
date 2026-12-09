@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.expample
+*.log
+logs/
+uploads/
+temp/
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/

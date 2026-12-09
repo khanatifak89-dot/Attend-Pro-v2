@@ -1,0 +1,705 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>Reports Dashboard</h1>
+                    <p class="text-muted">Generate and view attendance reports</p>
+                </div>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <div class="report-content">
+                        <h3>Defaulters Report</h3>
+                        <p>Students below minimum attendance threshold</p>
+                        <a href="/reports/defaulters" class="btn btn-primary btn-block">
+                            <i class="fas fa-chart-line"></i> View Defaulters
+                        </a>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div class="report-content">
+                        <h3>Excel Export</h3>
+                        <p>Export attendance data to Excel format</p>
+                        <button class="btn btn-success btn-block" id="showExportModalBtn">
+                            <i class="fas fa-download"></i> Export to Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="report-content">
+                        <h3>PDF Reports</h3>
+                        <p>Generate PDF attendance reports</p>
+                        <button class="btn btn-danger btn-block" id="showPdfModalBtn">
+                            <i class="fas fa-file-pdf"></i> Generate PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="report-content">
+                        <h3>Analytics</h3>
+                        <p>View detailed attendance analytics</p>
+                        <a href="/analytics" class="btn btn-info btn-block">
+                            <i class="fas fa-chart-pie"></i> View Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Class-wise Reports</h3>
+                </div>
+                <div class="card-body">
+                    <% if (classes.length === 0) { %>
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h3>No classes found</h3>
+                            <p>Create a class to generate reports</p>
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Class Name</th>
+                                        <th>Subject</th>
+                                        <th>Branch</th>
+                                        <th>Students</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% classes.forEach(classItem => { %>
+                                        <tr>
+                                            <td><strong><%= classItem.CLASSNAME %></strong></td>
+                                            <td><%= classItem.SUBJECT %></td>
+                                            <td><span class="badge badge-info"><%= classItem.BRANCH %></span></td>
+                                            <td><span class="badge badge-secondary badge-lg"><%= classItem.STUDENTCOUNT || 0 %></span></td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="/reports/class/<%= classItem.CLASS_ID %>" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-eye"></i> View
+                                                    </a>
+                                                    <button class="btn btn-sm btn-success export-class-excel" data-class-id="<%= classItem.CLASS_ID %>">
+                                                        <i class="fas fa-file-excel"></i> Excel
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger export-class-pdf" data-class-id="<%= classItem.CLASS_ID %>">
+                                                        <i class="fas fa-file-pdf"></i> PDF
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Options</h3>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="exportForm">
+                    <div class="form-group">
+                        <label>Select Class</label>
+                        <select class="form-control" id="exportClassId" required>
+                            <option value="">Choose a class...</option>
+                            <% classes.forEach(classItem => { %>
+                                <option value="<%= classItem.CLASS_ID %>"><%= classItem.CLASSNAME %> - <%= classItem.SUBJECT %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" class="form-control" id="exportStartDate">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>End Date</label>
+                                <input type="date" class="form-control" id="exportEndDate">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .report-icon {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .report-content {
+            padding: 1.5rem;
+        }
+
+        .report-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .report-content p {
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Table styling */
+        .table {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5a6c7d;
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 20px;
+            vertical-align: middle;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+            line-height: 1.6;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .table tbody td strong {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        /* Badge styling */
+        .badge {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .badge-lg {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 60px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .badge-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .badge-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Button group */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-sm {
+            padding: 10px 16px;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-sm:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-block {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #218838 0%, #1aa179 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c82333 0%, #d62c1a 100%);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: linear-gradient(135deg, #3d8fd8 0%, #00d4e0 100%);
+        }
+
+        /* Card styling */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+            color: #7f8c8d;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 20px;
+        }
+
+        .empty-state p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #7f8c8d;
+            line-height: 1;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin: 0 -8px;
+        }
+
+        .col-md-6 {
+            flex: 1;
+            padding: 0 8px;
+        }
+
+        .mt-4 {
+            margin-top: 2rem;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+
+        .toast-success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast-success i {
+            color: #28a745;
+        }
+
+        .toast-error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .toast-error i {
+            color: #dc3545;
+        }
+
+        .toast-info {
+            border-left: 4px solid #17a2b8;
+        }
+
+        .toast-info i {
+            color: #17a2b8;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script>
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            let toastContainer = document.querySelector('.toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.className = 'toast-container';
+                document.body.appendChild(toastContainer);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show Export Modal button
+            const showExportModalBtn = document.getElementById('showExportModalBtn');
+            const showPdfModalBtn = document.getElementById('showPdfModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const exportModal = document.getElementById('exportModal');
+
+            if (showExportModalBtn) {
+                showExportModalBtn.addEventListener('click', function() {
+                    exportModal.classList.add('show');
+                });
+            }
+
+            if (showPdfModalBtn) {
+                showPdfModalBtn.addEventListener('click', function() {
+                    exportModal.classList.add('show');
+                });
+            }
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', function() {
+                    exportModal.classList.remove('show');
+                });
+            }
+
+            // Close modal on background click
+            if (exportModal) {
+                exportModal.addEventListener('click', function(e) {
+                    if (e.target.id === 'exportModal') {
+                        exportModal.classList.remove('show');
+                    }
+                });
+            }
+
+            // Export class Excel buttons
+            document.querySelectorAll('.export-class-excel').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const classId = this.dataset.classId;
+                    window.location.href = `/reports/class-export/${classId}`;
+                    showToast('Exporting class data to Excel...', 'info');
+                });
+            });
+
+            // Export class PDF buttons
+            document.querySelectorAll('.export-class-pdf').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const classId = this.dataset.classId;
+                    window.location.href = `/reports/class-pdf/${classId}`;
+                    showToast('Generating class PDF report...', 'info');
+                });
+            });
+
+            // Export form submit
+            const exportForm = document.getElementById('exportForm');
+            if (exportForm) {
+                exportForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const classId = document.getElementById('exportClassId').value;
+                    const startDate = document.getElementById('exportStartDate').value;
+                    const endDate = document.getElementById('exportEndDate').value;
+                    
+                    if (!classId) {
+                        showToast('Please select a class', 'error');
+                        return;
+                    }
+
+                    let url = `/reports/class-export/${classId}`;
+                    if (startDate && endDate) {
+                        url += `?startDate=${startDate}&endDate=${endDate}`;
+                    }
+                    
+                    window.location.href = url;
+                    exportModal.classList.remove('show');
+                    showToast('Exporting data...', 'info');
+                });
+            }
+        });
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

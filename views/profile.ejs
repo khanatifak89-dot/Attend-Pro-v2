@@ -1,0 +1,136 @@
+<% const title = 'My Profile'; const currentPage = 'profile'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head', { title }) %>
+<body>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="/dashboard" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>My Profile</h1>
+            <p>View and manage your profile information</p>
+        </div>
+    </div>
+    
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar-large">
+                    <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                </div>
+                <h2><%= user.FULLNAME %></h2>
+                <p class="profile-role"><%= user.ROLE.toUpperCase() %></p>
+            </div>
+            
+            <div class="profile-info">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-user"></i> Username
+                    </div>
+                    <div class="info-value"><%= user.USERNAME %></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-envelope"></i> Email
+                    </div>
+                    <div class="info-value"><%= user.EMAIL || 'Not provided' %></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-building"></i> Department
+                    </div>
+                    <div class="info-value"><%= user.DEPARTMENT || 'Not assigned' %></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-calendar"></i> Member Since
+                    </div>
+                    <div class="info-value"><%= new Date(user.createdAt).toLocaleDateString() %></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-clock"></i> Last Login
+                    </div>
+                    <div class="info-value"><%= user.LASTLOGIN ? new Date(user.LASTLOGIN).toLocaleString() : 'Never' %></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('partials/footer') %>
+<style>
+.profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.profile-card {
+    background: white;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.profile-header {
+    text-align: center;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #e0e0e0;
+}
+.profile-avatar-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: bold;
+    margin: 0 auto 20px;
+}
+.profile-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+}
+.profile-role {
+    color: #667eea;
+    font-weight: 600;
+    font-size: 16px;
+}
+.profile-info {
+    padding-top: 30px;
+}
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.info-row:last-child {
+    border-bottom: none;
+}
+.info-label {
+    color: #666;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.info-label i {
+    color: #667eea;
+    width: 20px;
+}
+.info-value {
+    font-weight: 600;
+    color: #333;
+}
+</style>
+</body>
+</html>

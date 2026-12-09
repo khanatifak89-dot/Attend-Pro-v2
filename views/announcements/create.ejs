@@ -1,0 +1,226 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>Create Announcement</h1>
+                    <p class="text-muted">Share important updates with your audience</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form action="/announcements/create" method="POST" id="announcementForm">
+                        <div class="form-group">
+                            <label for="title">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" required maxlength="200">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="content">Content <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="content" name="content" rows="8" required></textarea>
+                            <small class="form-text text-muted">Provide detailed information about the announcement</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="targetAudience">Target Audience <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="targetAudience" name="targetAudience" required>
+                                        <option value="all">Everyone</option>
+                                        <option value="students">Students Only</option>
+                                        <option value="teachers">Teachers Only</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="priority">Priority <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="priority" name="priority" required>
+                                        <option value="normal">Normal</option>
+                                        <option value="high">High</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> All users in the selected audience will receive a notification about this announcement.
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-bullhorn"></i> Publish Announcement
+                            </button>
+                            <a href="/announcements" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Preview</h3>
+                </div>
+                <div class="card-body">
+                    <div id="preview" class="announcement-preview">
+                        <div class="preview-placeholder">
+                            <i class="fas fa-eye"></i>
+                            <p>Start typing to see a preview of your announcement</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .announcement-preview {
+            min-height: 200px;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: #95a5a6;
+            padding: 3rem;
+        }
+
+        .preview-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .preview-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .preview-content.urgent {
+            border-left-color: #e74c3c;
+        }
+
+        .preview-content.high {
+            border-left-color: #f39c12;
+        }
+
+        .preview-content h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .preview-content p {
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+
+        .preview-meta {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #95a5a6;
+        }
+    </style>
+
+    <script>
+        const form = document.getElementById('announcementForm');
+        const preview = document.getElementById('preview');
+        const titleInput = document.getElementById('title');
+        const contentInput = document.getElementById('content');
+        const priorityInput = document.getElementById('priority');
+        const audienceInput = document.getElementById('targetAudience');
+
+        function updatePreview() {
+            const title = titleInput.value;
+            const content = contentInput.value;
+            const priority = priorityInput.value;
+            const audience = audienceInput.value;
+
+            if (!title && !content) {
+                preview.innerHTML = `
+                    <div class="preview-placeholder">
+                        <i class="fas fa-eye"></i>
+                        <p>Start typing to see a preview of your announcement</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const priorityBadge = priority === 'urgent' ? '<span class="badge badge-danger">Urgent</span>' :
+                                 priority === 'high' ? '<span class="badge badge-warning">High</span>' :
+                                 '<span class="badge badge-info">Normal</span>';
+
+            preview.innerHTML = `
+                <div class="preview-content ${priority}">
+                    <div style="margin-bottom: 1rem;">
+                        ${priorityBadge}
+                        <span class="badge badge-secondary ml-2"><i class="fas fa-users"></i> ${audience.charAt(0).toUpperCase() + audience.slice(1)}</span>
+                    </div>
+                    <h3>${title || 'Announcement Title'}</h3>
+                    <p>${content || 'Announcement content will appear here...'}</p>
+                    <div class="preview-meta">
+                        <span><i class="fas fa-user"></i> <%= user.FULLNAME %></span>
+                        <span><i class="far fa-calendar"></i> ${new Date().toLocaleDateString()}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        titleInput.addEventListener('input', updatePreview);
+        contentInput.addEventListener('input', updatePreview);
+        priorityInput.addEventListener('change', updatePreview);
+        audienceInput.addEventListener('change', updatePreview);
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing...';
+
+            try {
+                const response = await fetch('/announcements/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: titleInput.value,
+                        content: contentInput.value,
+                        targetAudience: audienceInput.value,
+                        priority: priorityInput.value
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Announcement published successfully', 'success');
+                    setTimeout(() => window.location.href = '/announcements', 1500);
+                } else {
+                    throw new Error('Failed to publish announcement');
+                }
+            } catch (error) {
+                showToast('Failed to publish announcement', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-bullhorn"></i> Publish Announcement';
+            }
+        });
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

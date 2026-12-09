@@ -1,0 +1,245 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <a href="/announcements" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Announcements
+                    </a>
+                </div>
+                <% if (user.ROLE === 'admin' || (announcement.CREATED_BY && announcement.CREATED_BY === user.USER_ID)) { %>
+                    <div class="header-actions">
+                        <button class="btn btn-danger" onclick="deleteAnnouncement()">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="announcement-detail-card">
+                <div class="announcement-header">
+                    <div class="priority-badge">
+                        <% if (announcement.priority === 'urgent') { %>
+                            <span class="badge badge-danger badge-lg">
+                                <i class="fas fa-exclamation-circle"></i> Urgent
+                            </span>
+                        <% } else if (announcement.priority === 'high') { %>
+                            <span class="badge badge-warning badge-lg">
+                                <i class="fas fa-exclamation-triangle"></i> High Priority
+                            </span>
+                        <% } else { %>
+                            <span class="badge badge-info badge-lg">
+                                <i class="fas fa-info-circle"></i> Normal
+                            </span>
+                        <% } %>
+                    </div>
+                    <div class="audience-badge">
+                        <span class="badge badge-secondary">
+                            <i class="fas fa-users"></i>
+                            <%= announcement.targetAudience.charAt(0).toUpperCase() + announcement.targetAudience.slice(1) %>
+                        </span>
+                    </div>
+                </div>
+
+                <h1 class="announcement-title"><%= announcement.title %></h1>
+
+                <div class="announcement-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-user"></i>
+                        <span>
+                            <strong>Posted by:</strong>
+                            <%= announcement.createdBy ? announcement.createdBy.FULLNAME : 'Admin' %>
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="far fa-calendar"></i>
+                        <span>
+                            <strong>Date:</strong>
+                            <%= new Date(announcement.publishedAt || announcement.createdAt).toLocaleString() %>
+                        </span>
+                    </div>
+                    <% if (announcement.createdBy && announcement.createdBy.EMAIL) { %>
+                        <div class="meta-item">
+                            <i class="far fa-envelope"></i>
+                            <span>
+                                <strong>Contact:</strong>
+                                <a href="mailto:<%= announcement.createdBy.EMAIL %>"><%= announcement.createdBy.EMAIL %></a>
+                            </span>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="announcement-content">
+                    <%= announcement.content %>
+                </div>
+
+                <% if (announcement.readBy && announcement.readBy.length > 0) { %>
+                    <div class="read-stats">
+                        <h3><i class="fas fa-eye"></i> Read Statistics</h3>
+                        <p><strong><%= announcement.readBy.length %></strong> people have read this announcement</p>
+                        
+                        <% if (user.ROLE !== 'student') { %>
+                            <details class="read-details">
+                                <summary>View readers</summary>
+                                <div class="readers-list">
+                                    <% announcement.readBy.slice(0, 10).forEach(read => { %>
+                                        <div class="reader-item">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            <span>Read on <%= new Date(read.readAt).toLocaleString() %></span>
+                                        </div>
+                                    <% }); %>
+                                    <% if (announcement.readBy.length > 10) { %>
+                                        <p class="text-muted">And <%= announcement.readBy.length - 10 %> more...</p>
+                                    <% } %>
+                                </div>
+                            </details>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #2980b9;
+        }
+
+        .announcement-detail-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .announcement-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            line-height: 1.3;
+        }
+
+        .announcement-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-top: 1px solid #ecf0f1;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #7f8c8d;
+        }
+
+        .meta-item i {
+            color: #3498db;
+        }
+
+        .announcement-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #34495e;
+            margin-bottom: 2rem;
+            white-space: pre-wrap;
+        }
+
+        .read-stats {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .read-stats h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .read-details {
+            margin-top: 1rem;
+        }
+
+        .read-details summary {
+            cursor: pointer;
+            color: #3498db;
+            font-weight: 500;
+        }
+
+        .readers-list {
+            margin-top: 1rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .reader-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+        }
+    </style>
+
+    <script>
+        async function deleteAnnouncement() {
+            if (!confirm('Are you sure you want to delete this announcement? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/announcements/<%= announcement.ANNOUNCEMENT_ID %>', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Announcement deleted successfully', 'success');
+                    setTimeout(() => window.location.href = '/announcements', 1500);
+                } else {
+                    throw new Error('Failed to delete');
+                }
+            } catch (error) {
+                showToast('Failed to delete announcement', 'error');
+            }
+        }
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

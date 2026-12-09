@@ -1,0 +1,226 @@
+<% const title = `Class Summary - ${classDetail.CLASSNAME}`; const currentPage = 'reports'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="/class/<%= classDetail.CLASS_ID %>" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>Class Attendance Summary</h1>
+            <p><%= classDetail.CLASSNAME %> - <%= classDetail.SUBJECT %></p>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters-card">
+        <form method="GET" class="filters-form">
+            <div class="filter-group">
+                <label>Period:</label>
+                <select name="period" onchange="this.form.submit()">
+                    <option value="">Custom Range</option>
+                    <option value="today" <%= period === 'today' ? 'selected' : '' %>>Today</option>
+                    <option value="week" <%= period === 'week' ? 'selected' : '' %>>Last 7 Days</option>
+                    <option value="month" <%= period === 'month' ? 'selected' : '' %>>Last Month</option>
+                    <option value="semester" <%= period === 'semester' ? 'selected' : '' %>>Current Semester</option>
+                </select>
+            </div>
+            
+            <% if (!period) { %>
+            <div class="filter-group">
+                <label>From:</label>
+                <input type="date" name="startDate" value="<%= startDate || '' %>">
+            </div>
+            <div class="filter-group">
+                <label>To:</label>
+                <input type="date" name="endDate" value="<%= endDate || '' %>">
+            </div>
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <% } %>
+        </form>
+    </div>
+    
+    <!-- Class Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-content">
+                <h3><%= classStats.totalStudents %></h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+        <div class="stat-card stat-success">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-content">
+                <h3><%= classStats.totalPresent %></h3>
+                <p>Total Present</p>
+            </div>
+        </div>
+        <div class="stat-card stat-danger">
+            <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-content">
+                <h3><%= classStats.totalAbsent %></h3>
+                <p>Total Absent</p>
+            </div>
+        </div>
+        <div class="stat-card stat-info">
+            <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+            <div class="stat-content">
+                <h3><%= classStats.percentage %>%</h3>
+                <p>Class Average</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Period Info -->
+    <div class="info-banner">
+        <i class="fas fa-calendar"></i>
+        <span>Showing attendance for: <strong><%= periodLabel %></strong></span>
+        <span class="badge"><%= classStats.totalRecords %> total records</span>
+    </div>
+    
+    <!-- Student-wise Attendance Table -->
+    <div class="table-card">
+        <h3>Student-wise Attendance</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Total Classes</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Late</th>
+                    <th>Percentage</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (studentStats.length > 0) { %>
+                    <% studentStats.forEach(stat => { %>
+                        <tr>
+                            <td><%= stat.student.ROLLNO %></td>
+                            <td><strong><%= stat.student.NAME %></strong></td>
+                            <td><%= stat.total %></td>
+                            <td><span class="badge badge-success"><%= stat.present %></span></td>
+                            <td><span class="badge badge-danger"><%= stat.absent %></span></td>
+                            <td><span class="badge badge-warning"><%= stat.late %></span></td>
+                            <td>
+                                <span class="badge badge-<%= stat.percentage >= 75 ? 'success' : stat.percentage >= 60 ? 'warning' : 'danger' %>">
+                                    <%= stat.percentage %>%
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/reports/student/<%= stat.student.STUDENT_ID %>?period=<%= period || '' %>&startDate=<%= startDate || '' %>&endDate=<%= endDate || '' %>&classId=<%= classDetail.CLASS_ID %>" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="8" class="text-center">No students found</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<style>
+.filters-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.filters-form {
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.filter-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+}
+.filter-group select,
+.filter-group input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.stat-icon {
+    font-size: 32px;
+}
+.stat-primary .stat-icon { color: #667eea; }
+.stat-success .stat-icon { color: #28a745; }
+.stat-danger .stat-icon { color: #dc3545; }
+.stat-warning .stat-icon { color: #ffc107; }
+.stat-info .stat-icon { color: #17a2b8; }
+.stat-content h3 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: bold;
+}
+.stat-content p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+.info-banner {
+    background: #e3f2fd;
+    padding: 15px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: #1976d2;
+}
+.info-banner i {
+    font-size: 20px;
+}
+.info-banner .badge {
+    margin-left: auto;
+    background: #1976d2;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+</style>
+</body>
+</html>

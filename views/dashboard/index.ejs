@@ -1,0 +1,148 @@
+<% 
+const title = 'Dashboard';
+const currentPage = 'dashboard';
+%>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+
+<main class="main-content">
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome back, <%= user.FULLNAME %>!</p>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <% if (['admin', 'principal'].includes(user.ROLE)) { %>
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= totalUsers || 0 %></div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-chalkboard"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= totalClasses || 0 %></div>
+                    <div class="stat-label">Total Classes</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-info">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= totalStudents || 0 %></div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-warning">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= todayAttendance || 0 %></div>
+                    <div class="stat-label">Today's Attendance</div>
+                </div>
+            </div>
+        <% } else if (user.ROLE === 'teacher' || user.ROLE === 'hod') { %>
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-chalkboard"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= typeof myClasses !== 'undefined' ? myClasses : (typeof departmentClasses !== 'undefined' ? departmentClasses : 0) %></div>
+                    <div class="stat-label">My Classes</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= typeof myStudents !== 'undefined' ? myStudents : (typeof departmentStudents !== 'undefined' ? departmentStudents : 0) %></div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-info">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value"><%= todayAttendance || 0 %></div>
+                    <div class="stat-label">Today's Attendance</div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Recent Classes</h3>
+                <a href="/class" class="btn btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <% if (recentClasses && recentClasses.length > 0) { %>
+                    <div class="list-group">
+                        <% recentClasses.forEach(cls => { %>
+                            <a href="/class/<%= cls.CLASS_ID %>" class="list-item">
+                                <div class="list-item-content">
+                                    <h4><%= cls.CLASSNAME %></h4>
+                                    <p><%= cls.SUBJECT %> • <%= cls.BRANCH %> • <%= cls.YEAR %></p>
+                                </div>
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No classes yet</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+        
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Recent Announcements</h3>
+                <a href="/announcements" class="btn btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <% if (recentAnnouncements && recentAnnouncements.length > 0) { %>
+                    <div class="list-group">
+                        <% recentAnnouncements.forEach(announcement => { %>
+                            <a href="/announcements/<%= announcement.ANNOUNCEMENT_ID %>" class="list-item">
+                                <div class="list-item-content">
+                                    <h4><%= announcement.TITLE %></h4>
+                                    <p><%= announcement.CONTENT.substring(0, 100) %>...</p>
+                                    <small>By <%= announcement.creator.FULLNAME %></small>
+                                </div>
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <i class="fas fa-bullhorn"></i>
+                        <p>No announcements</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

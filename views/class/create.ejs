@@ -1,0 +1,328 @@
+<% const title = 'Create Class'; const currentPage = 'create-class'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="/class" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>Create New Class</h1>
+            <p>Fill in the details to create a new class</p>
+        </div>
+    </div>
+    
+    <div class="create-class-container">
+        <form action="/class/create" method="POST" class="create-class-form">
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div>
+                        <h3>Basic Information</h3>
+                        <p>Enter the class name and subject details</p>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="CLASSNAME">
+                            Class Name <span class="required">*</span>
+                        </label>
+                        <input type="text" id="CLASSNAME" name="CLASSNAME" class="form-control" 
+                               placeholder="e.g., CS101" required 
+                               value="<%= formData.CLASSNAME || '' %>">
+                        <small class="form-hint">A unique identifier for this class</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="SUBJECT">
+                            Subject <span class="required">*</span>
+                        </label>
+                        <input type="text" id="SUBJECT" name="SUBJECT" class="form-control" 
+                               placeholder="e.g., Data Structures" required
+                               value="<%= formData.SUBJECT || '' %>">
+                        <small class="form-hint">The subject being taught</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Academic Details Section -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h3>Academic Details</h3>
+                        <p>Select the branch and year</p>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="BRANCH">
+                            Branch <span class="required">*</span>
+                        </label>
+                        <select id="BRANCH" name="BRANCH" class="form-control" required>
+                            <option value="">Select Branch</option>
+                            <option value="CSE" <%= formData.BRANCH === 'CSE' ? 'selected' : '' %>>Computer Science & Engineering</option>
+                            <option value="IT" <%= formData.BRANCH === 'IT' ? 'selected' : '' %>>Information Technology</option>
+                            <option value="ECE" <%= formData.BRANCH === 'ECE' ? 'selected' : '' %>>Electronics & Communication</option>
+                            <option value="ME" <%= formData.BRANCH === 'ME' ? 'selected' : '' %>>Mechanical Engineering</option>
+                            <option value="CE" <%= formData.BRANCH === 'CE' ? 'selected' : '' %>>Civil Engineering</option>
+                            <option value="EE" <%= formData.BRANCH === 'EE' ? 'selected' : '' %>>Electrical Engineering</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="YEAR">
+                            Year <span class="required">*</span>
+                        </label>
+                        <select id="YEAR" name="YEAR" class="form-control" required>
+                            <option value="">Select Year</option>
+                            <option value="1st Year" <%= formData.YEAR === '1st Year' ? 'selected' : '' %>>1st Year</option>
+                            <option value="2nd Year" <%= formData.YEAR === '2nd Year' ? 'selected' : '' %>>2nd Year</option>
+                            <option value="3rd Year" <%= formData.YEAR === '3rd Year' ? 'selected' : '' %>>3rd Year</option>
+                            <option value="4th Year" <%= formData.YEAR === '4th Year' ? 'selected' : '' %>>4th Year</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="SEMESTER">
+                            Semester <span class="required">*</span>
+                        </label>
+                        <select id="SEMESTER" name="SEMESTER" class="form-control" required>
+                            <option value="">Select Year First</option>
+                        </select>
+                        <small class="form-hint">Select year first to see available semesters</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="ROOMNO">
+                            Room Number
+                        </label>
+                        <input type="text" id="ROOMNO" name="ROOMNO" class="form-control" 
+                               placeholder="e.g., Room 301" value="<%= formData.ROOMNO || '' %>">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Schedule Section -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h3>Class Schedule</h3>
+                        <p>Set the class timing and days</p>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="CLASSTIME_FROM">
+                            Start Time <span class="required">*</span>
+                        </label>
+                        <input type="time" id="CLASSTIME_FROM" name="CLASSTIME_FROM" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="CLASSTIME_TO">
+                            End Time <span class="required">*</span>
+                        </label>
+                        <input type="time" id="CLASSTIME_TO" name="CLASSTIME_TO" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        Class Days <span class="required">*</span>
+                    </label>
+                    <div class="days-selector">
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Monday">
+                            <span class="day-label">Mon</span>
+                        </label>
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Tuesday">
+                            <span class="day-label">Tue</span>
+                        </label>
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Wednesday">
+                            <span class="day-label">Wed</span>
+                        </label>
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Thursday">
+                            <span class="day-label">Thu</span>
+                        </label>
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Friday">
+                            <span class="day-label">Fri</span>
+                        </label>
+                        <label class="day-checkbox">
+                            <input type="checkbox" name="DAYS" value="Saturday">
+                            <span class="day-label">Sat</span>
+                        </label>
+                    </div>
+                    <small class="form-hint">Select the days when this class is scheduled</small>
+                </div>
+            </div>
+            
+            <!-- Additional Information Section -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div>
+                        <h3>Additional Information</h3>
+                        <p>Add any additional details about the class</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="DESCRIPTION">
+                        Description
+                    </label>
+                    <textarea id="DESCRIPTION" name="DESCRIPTION" class="form-control" rows="4" 
+                              placeholder="Enter class description, syllabus overview, or any other relevant information..."><%= formData.DESCRIPTION || '' %></textarea>
+                    <small class="form-hint">Optional: Add course description or notes</small>
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions-sticky">
+                <a href="/class" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check"></i> Create Class
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<script>
+// Semester options based on year
+const semesterMapping = {
+    '1st Year': [
+        { value: '1', label: 'Semester 1' },
+        { value: '2', label: 'Semester 2' }
+    ],
+    '2nd Year': [
+        { value: '3', label: 'Semester 3' },
+        { value: '4', label: 'Semester 4' }
+    ],
+    '3rd Year': [
+        { value: '5', label: 'Semester 5' },
+        { value: '6', label: 'Semester 6' }
+    ],
+    '4th Year': [
+        { value: '7', label: 'Semester 7' },
+        { value: '8', label: 'Semester 8' }
+    ]
+};
+
+function updateSemesterOptions() {
+    console.log('updateSemesterOptions called');
+    const yearSelect = document.getElementById('YEAR');
+    const semesterSelect = document.getElementById('SEMESTER');
+    
+    if (!yearSelect || !semesterSelect) {
+        console.error('Year or Semester select not found!');
+        return;
+    }
+    
+    const selectedYear = yearSelect.value;
+    console.log('Selected year:', selectedYear);
+    
+    // Clear existing options
+    semesterSelect.innerHTML = '';
+    
+    if (!selectedYear) {
+        // No year selected
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Select Year First';
+        semesterSelect.appendChild(defaultOption);
+        semesterSelect.disabled = true;
+        console.log('Semester select disabled - no year selected');
+        return;
+    }
+    
+    // Enable semester select
+    semesterSelect.disabled = false;
+    console.log('Semester select enabled');
+    
+    // Add placeholder option
+    const placeholderOption = document.createElement('option');
+    placeholderOption.value = '';
+    placeholderOption.textContent = 'Select Semester';
+    semesterSelect.appendChild(placeholderOption);
+    
+    // Add semester options based on selected year
+    const semesters = semesterMapping[selectedYear];
+    console.log('Available semesters:', semesters);
+    
+    if (semesters) {
+        semesters.forEach(semester => {
+            const option = document.createElement('option');
+            option.value = semester.value;
+            option.textContent = semester.label;
+            semesterSelect.appendChild(option);
+            console.log('Added semester option:', semester.label);
+        });
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded');
+    
+    // If year is already selected (e.g., form error), update semesters
+    const yearSelect = document.getElementById('YEAR');
+    const semesterSelect = document.getElementById('SEMESTER');
+    
+    if (!yearSelect || !semesterSelect) {
+        console.error('Year or Semester select elements not found on page load!');
+        return;
+    }
+    
+    console.log('Year select found:', yearSelect);
+    console.log('Semester select found:', semesterSelect);
+    
+    if (yearSelect.value) {
+        console.log('Year already selected:', yearSelect.value);
+        updateSemesterOptions();
+        
+        // Restore previously selected semester if exists
+        const savedSemester = '<%= formData.SEMESTER || "" %>';
+        if (savedSemester) {
+            console.log('Restoring saved semester:', savedSemester);
+            semesterSelect.value = savedSemester;
+        }
+    } else {
+        // Disable semester select initially
+        console.log('No year selected initially, disabling semester select');
+        semesterSelect.disabled = true;
+        semesterSelect.innerHTML = '<option value="">Select Year First</option>';
+    }
+    
+    // Add change event listener to year select
+    yearSelect.addEventListener('change', function() {
+        console.log('Year changed to:', this.value);
+        updateSemesterOptions();
+    });
+});
+</script>
+</body>
+</html>

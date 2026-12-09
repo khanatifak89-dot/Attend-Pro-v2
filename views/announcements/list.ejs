@@ -1,0 +1,170 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>Announcements</h1>
+                    <p class="text-muted">Important updates and notices</p>
+                </div>
+                <% if (user.ROLE !== 'student') { %>
+                    <div class="header-actions">
+                        <a href="/announcements/create" class="btn btn-primary">
+                            <i class="fas fa-bullhorn"></i> Create Announcement
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (announcements.length === 0) { %>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="empty-state">
+                            <i class="fas fa-bullhorn"></i>
+                            <h3>No announcements</h3>
+                            <p>There are no announcements at this time</p>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="announcements-grid">
+                    <% announcements.forEach(announcement => { %>
+                        <div class="announcement-card <%= announcement.priority %>">
+                            <div class="announcement-header">
+                                <div class="announcement-priority">
+                                    <% if (announcement.priority === 'urgent') { %>
+                                        <span class="badge badge-danger"><i class="fas fa-exclamation-circle"></i> Urgent</span>
+                                    <% } else if (announcement.priority === 'high') { %>
+                                        <span class="badge badge-warning"><i class="fas fa-exclamation-triangle"></i> High</span>
+                                    <% } else { %>
+                                        <span class="badge badge-info"><i class="fas fa-info-circle"></i> Normal</span>
+                                    <% } %>
+                                </div>
+                                <div class="announcement-meta">
+                                    <span class="audience">
+                                        <i class="fas fa-users"></i>
+                                        <%= announcement.targetAudience.charAt(0).toUpperCase() + announcement.targetAudience.slice(1) %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="announcement-body">
+                                <h3><%= announcement.title %></h3>
+                                <p><%= announcement.content.substring(0, 150) %><%= announcement.content.length > 150 ? '...' : '' %></p>
+                            </div>
+                            
+                            <div class="announcement-footer">
+                                <div class="announcement-info">
+                                    <span class="author">
+                                        <i class="fas fa-user"></i>
+                                        <%= announcement.createdBy ? announcement.createdBy.FULLNAME : 'Admin' %>
+                                    </span>
+                                    <span class="date">
+                                        <i class="far fa-calendar"></i>
+                                        <%= new Date(announcement.publishedAt || announcement.createdAt).toLocaleDateString() %>
+                                    </span>
+                                </div>
+                                <div class="announcement-actions">
+                                    <a href="/announcements/<%= announcement.ANNOUNCEMENT_ID %>" class="btn btn-sm btn-primary">
+                                        Read More <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <style>
+        .announcements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .announcement-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid #3498db;
+        }
+
+        .announcement-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .announcement-card.urgent {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #fff 0%, #fee 100%);
+        }
+
+        .announcement-card.high {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fff 0%, #ffeaa7 100%);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .announcement-meta {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .announcement-body h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: #2c3e50;
+        }
+
+        .announcement-body p {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .announcement-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .announcement-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            color: #95a5a6;
+        }
+
+        .announcement-info span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .audience {
+            font-size: 0.875rem;
+            color: #7f8c8d;
+        }
+    </style>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<% const title = 'Student Portal'; const currentPage = 'portal'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <h1>My Portal</h1>
+        <p>Track your attendance and performance</p>
+    </div>
+    
+    <div class="portal-grid">
+        <% if (classStats && classStats.length > 0) { %>
+            <% classStats.forEach(item => { %>
+                <div class="attendance-card">
+                    <div class="card-header">
+                        <h3><%= item.class.CLASSNAME %></h3>
+                        <span class="badge badge-<%= item.stats.attendancePercentage >= minimumAttendance ? 'success' : 'danger' %>">
+                            <%= Math.round(item.stats.attendancePercentage) %>%
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="attendance-chart">
+                            <canvas id="chart-<%= item.class.CLASS_ID %>"></canvas>
+                        </div>
+                        <div class="attendance-stats">
+                            <div class="stat">
+                                <span class="stat-label">Present</span>
+                                <span class="stat-value text-success"><%= item.stats.classesAttended %></span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Total</span>
+                                <span class="stat-value"><%= item.stats.totalClasses %></span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Required</span>
+                                <span class="stat-value"><%= minimumAttendance %>%</span>
+                            </div>
+                        </div>
+                        <% if (item.stats.attendancePercentage < minimumAttendance) { %>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                You need <%= Math.ceil((minimumAttendance * item.stats.totalClasses / 100) - item.stats.classesAttended) %> more classes to reach <%= minimumAttendance %>%
+                            </div>
+                        <% } %>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/student/<%= item.student.STUDENT_ID %>/attendance" class="btn btn-sm">View Details</a>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="empty-state-large">
+                <i class="fas fa-user-graduate"></i>
+                <h3>No classes enrolled</h3>
+                <p>You haven't enrolled in any classes yet</p>
+            </div>
+        <% } %>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<script>
+<% if (classStats && classStats.length > 0) { %>
+    <% classStats.forEach(item => { %>
+        new Chart(document.getElementById('chart-<%= item.class.CLASS_ID %>'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Absent'],
+                datasets: [{
+                    data: [<%= item.stats.classesAttended %>, <%= item.stats.totalClasses - item.stats.classesAttended %>],
+                    backgroundColor: ['#28a745', '#dc3545']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    <% }) %>
+<% } %>
+</script>
+</body>
+</html>

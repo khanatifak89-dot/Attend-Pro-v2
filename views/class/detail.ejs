@@ -1,0 +1,584 @@
+<% const title = classDetail.CLASSNAME; const currentPage = 'classes'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="javascript:history.back()" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1><%= classDetail.CLASSNAME %></h1>
+            <p><%= classDetail.SUBJECT %> • <%= classDetail.BRANCH %> • <%= classDetail.YEAR %></p>
+        </div>
+        <div class="header-actions">
+            <button onclick="autoMarkAbsentToday()" class="btn btn-warning" title="Mark all unmarked students as absent for today">
+                <i class="fas fa-user-slash"></i> Auto Mark Absent
+            </button>
+            <a href="/reports/class-summary/<%= classDetail.CLASS_ID %>" class="btn btn-info">
+                <i class="fas fa-file-alt"></i> Reports
+            </a>
+            <a href="/attendance/qr/<%= classDetail.CLASS_ID %>" class="btn btn-primary">
+                <i class="fas fa-qrcode"></i> Show QR Code
+            </a>
+            <a href="/analytics/class/<%= classDetail.CLASS_ID %>" class="btn btn-secondary">
+                <i class="fas fa-chart-line"></i> Analytics
+            </a>
+        </div>
+    </div>
+    
+    <div class="class-detail-grid">
+        <div class="class-info-card">
+            <h3>Class Information</h3>
+            <div class="info-list">
+                <div class="info-item">
+                    <span class="info-label">Class Code:</span>
+                    <span class="info-value"><%= classDetail.CLASSCODE %></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Time:</span>
+                    <span class="info-value"><%= classDetail.CLASSTIME %></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Room:</span>
+                    <span class="info-value"><%= classDetail.ROOMNO || 'N/A' %></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total Students:</span>
+                    <span class="info-value"><%= students.length %></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="today-attendance-card">
+            <h3>Today's Attendance</h3>
+            <div class="attendance-summary">
+                <div class="attendance-stat">
+                    <div class="stat-value"><%= todayAttendance.filter(a => a.status === 'present').length %></div>
+                    <div class="stat-label">Present</div>
+                </div>
+                <div class="attendance-stat">
+                    <div class="stat-value"><%= students.length - todayAttendance.length %></div>
+                    <div class="stat-label">Absent</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="students-section">
+        <div class="section-header">
+            <h3>Students (<%= students.length %>)</h3>
+            <button type="button" class="btn btn-primary" id="addStudentButton">
+                <i class="fas fa-plus"></i> Add Student
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Attendance %</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (students.length > 0) { %>
+                        <% students.forEach(student => { %>
+                            <tr>
+                                <td><%= student.ROLLNO %></td>
+                                <td><%= student.NAME %></td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: <%= student.STATS.attendancePercentage || 0 %>%"></div>
+                                        <span><%= Math.round(student.STATS.attendancePercentage || 0) %>%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <% const percentage = student.STATS.attendancePercentage || 0; %>
+                                    <span class="badge badge-<%= percentage >= 75 ? 'success' : percentage >= 60 ? 'warning' : 'danger' %>">
+                                        <%= percentage >= 75 ? 'Good' : percentage >= 60 ? 'At Risk' : 'Critical' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group-right">
+                                        <% 
+                                        // Check today's attendance status
+                                        const todayRecord = todayAttendance.find(a => a.studentId === student.STUDENT_ID);
+                                        const isPresent = todayRecord && todayRecord.status === 'present';
+                                        %>
+                                        <button class="btn btn-sm toggle-attendance-btn" 
+                                                data-student-id="<%= student.STUDENT_ID %>"
+                                                data-is-present="<%= isPresent ? 'true' : 'false' %>"
+                                                style="background-color: <%= isPresent ? '#28a745' : '#ff9800' %>; color: white; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 500; min-width: 100px; transition: all 0.3s ease;">
+                                            <i class="fas fa-<%= isPresent ? 'check' : 'times' %>"></i> <%= isPresent ? 'Present' : 'Absent' %>
+                                        </button>
+                                        <button class="btn btn-sm delete-student-btn" 
+                                                data-student-id="<%= student.STUDENT_ID %>"
+                                                style="background-color: #dc3545; color: white; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 500;">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5" class="text-center">No students enrolled</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Student</h3>
+                <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label class="form-label">Roll Number *</label>
+                    <input type="text" name="ROLLNO" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="NAME" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="EMAIL" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" name="PHONE" class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<style>
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    z-index: 100000;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e0e0e0;
+}
+.modal-header h3 {
+    margin: 0;
+}
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal-content form {
+    padding: 24px;
+}
+.modal-footer {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+.progress-bar {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    background: #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    transition: width 0.3s ease;
+}
+.progress-bar span {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+}
+.class-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+.class-info-card, .today-attendance-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.class-info-card h3, .today-attendance-card h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+.attendance-summary {
+    display: flex;
+    gap: 24px;
+}
+.attendance-stat {
+    flex: 1;
+    text-align: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+.attendance-stat .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 8px;
+}
+.attendance-stat .stat-label {
+    font-size: 14px;
+    color: #666;
+}
+.students-section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.section-header h3 {
+    margin: 0;
+}
+.table-container {
+    overflow-x: auto;
+}
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+.btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.btn-group-right {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-left: auto;
+}
+.btn-group button,
+.btn-group-right button {
+    transition: all 0.3s ease;
+}
+.btn-group button:hover,
+.btn-group-right button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.btn-group button:active,
+.btn-group-right button:active {
+    transform: translateY(0);
+}
+</style>
+<script>
+(function() {
+    'use strict';
+    
+    console.log('Class detail script loaded');
+    
+    // Wait for DOM to be ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+    
+    function init() {
+        console.log('Initializing class detail page');
+        
+        // Get elements
+        const addStudentBtn = document.getElementById('addStudentButton');
+        const modal = document.getElementById('addStudentModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const form = document.getElementById('addStudentForm');
+        
+        console.log('Add Student Button:', addStudentBtn);
+        console.log('Modal:', modal);
+        
+        if (!addStudentBtn) {
+            console.error('Add Student button not found!');
+            return;
+        }
+        
+        if (!modal) {
+            console.error('Modal not found!');
+            return;
+        }
+        
+        // Add Student button click
+        addStudentBtn.addEventListener('click', function() {
+            console.log('Add Student button clicked!');
+            modal.style.display = 'flex';
+        });
+        
+        // Close modal button
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', function() {
+                console.log('Close button clicked');
+                modal.style.display = 'none';
+                if (form) form.reset();
+            });
+        }
+        
+        // Cancel button
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function() {
+                console.log('Cancel button clicked');
+                modal.style.display = 'none';
+                if (form) form.reset();
+            });
+        }
+        
+        // Click outside modal to close
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                console.log('Clicked outside modal');
+                modal.style.display = 'none';
+                if (form) form.reset();
+            }
+        });
+        
+        // Form submit
+        if (form) {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('Form submitted');
+                
+                const formData = new FormData(form);
+                const data = {
+                    ROLLNO: formData.get('ROLLNO'),
+                    NAME: formData.get('NAME'),
+                    EMAIL: formData.get('EMAIL') || null,
+                    PHONE: formData.get('PHONE') || null
+                };
+                
+                console.log('Sending data:', data);
+                
+                try {
+                    const response = await fetch('/student/add/<%= classDetail.CLASS_ID %>', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    console.log('Response status:', response.status);
+                    const result = await response.json();
+                    console.log('Response:', result);
+                    
+                    if (result.success) {
+                        alert('Student added successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to add student'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to add student: ' + error.message);
+                }
+            });
+        }
+        
+        // Toggle attendance buttons
+        document.querySelectorAll('.toggle-attendance-btn').forEach(function(btn) {
+            btn.addEventListener('click', async function() {
+                const studentId = this.getAttribute('data-student-id');
+                const isPresent = this.getAttribute('data-is-present') === 'true';
+                const newStatus = isPresent ? 'absent' : 'present';
+                
+                console.log('Toggle attendance:', studentId, 'from', (isPresent ? 'present' : 'absent'), 'to', newStatus);
+                
+                try {
+                    const response = await fetch('/attendance/mark', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            classId: <%= classDetail.CLASS_ID %>,
+                            studentId: studentId,
+                            status: newStatus,
+                            date: new Date().toISOString().split('T')[0]
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    console.log('Attendance response:', result);
+                    
+                    if (result.success) {
+                        // Update button state
+                        this.setAttribute('data-is-present', newStatus === 'present' ? 'true' : 'false');
+                        
+                        // Update button appearance
+                        if (newStatus === 'present') {
+                            this.style.backgroundColor = '#28a745';
+                            this.innerHTML = '<i class="fas fa-check"></i> Present';
+                        } else {
+                            this.style.backgroundColor = '#ff9800';
+                            this.innerHTML = '<i class="fas fa-times"></i> Absent';
+                        }
+                        
+                        // Show success message
+                        const msg = document.createElement('div');
+                        msg.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 15px 20px; border-radius: 8px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 500;';
+                        msg.innerHTML = '<i class="fas fa-check-circle"></i> Marked as ' + newStatus + '!';
+                        document.body.appendChild(msg);
+                        setTimeout(() => msg.remove(), 3000);
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to mark attendance'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to mark attendance: ' + error.message);
+                }
+            });
+        });
+        
+        // Delete student buttons
+        document.querySelectorAll('.delete-student-btn').forEach(function(btn) {
+            btn.addEventListener('click', async function() {
+                const studentId = this.getAttribute('data-student-id');
+                console.log('Delete student:', studentId);
+                
+                if (!confirm('Are you sure you want to delete this student?')) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/student/' + studentId, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    console.log('Delete response:', result);
+                    
+                    if (result.success) {
+                        alert('Student deleted successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to delete student'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to delete student: ' + error.message);
+                }
+            });
+        });
+    }
+})();
+
+// Auto-mark absent function
+async function autoMarkAbsentToday() {
+    if (!confirm('This will mark all unmarked students as ABSENT for today. Continue?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/attendance/auto-mark-absent/<%= classDetail.CLASS_ID %>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                date: new Date().toISOString().split('T')[0]
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(`Successfully marked ${result.totalMarked} student(s) as absent.\n\nTotal Students: ${result.totalStudents}\nAlready Marked: ${result.alreadyMarked}\nMarked Absent: ${result.totalMarked}`);
+            location.reload();
+        } else {
+            alert('Error: ' + (result.message || 'Failed to auto-mark absent'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to auto-mark absent: ' + error.message);
+    }
+}
+</script>
+</body>
+</html>

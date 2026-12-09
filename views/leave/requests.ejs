@@ -1,0 +1,347 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>Leave Requests</h1>
+                    <p class="text-muted"><%= classDetail.CLASSNAME %> - <%= classDetail.SUBJECT %></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="filter-tabs">
+                        <a href="?status=" class="<%= !filterStatus ? 'active' : '' %>">
+                            All Requests
+                        </a>
+                        <a href="?status=pending" class="<%= filterStatus === 'pending' ? 'active' : '' %>">
+                            Pending
+                            <% const pendingCount = leaveRequests.filter(r => r.status === 'pending').length; %>
+                            <% if (pendingCount > 0) { %>
+                                <span class="badge badge-warning"><%= pendingCount %></span>
+                            <% } %>
+                        </a>
+                        <a href="?status=approved" class="<%= filterStatus === 'approved' ? 'active' : '' %>">
+                            Approved
+                        </a>
+                        <a href="?status=rejected" class="<%= filterStatus === 'rejected' ? 'active' : '' %>">
+                            Rejected
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (leaveRequests.length === 0) { %>
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>No Leave Requests</h3>
+                            <p>There are no leave requests to display</p>
+                        </div>
+                    <% } else { %>
+                        <div class="leave-requests-list">
+                            <% leaveRequests.forEach(request => { %>
+                                <div class="leave-request-card <%= request.status %>">
+                                    <div class="request-header">
+                                        <div class="student-info">
+                                            <h4><%= request.studentId.FULLNAME %></h4>
+                                            <p class="text-muted">Roll No: <%= request.studentId.ROLLNO %></p>
+                                        </div>
+                                        <div class="request-status">
+                                            <% if (request.status === 'pending') { %>
+                                                <span class="badge badge-warning badge-lg">
+                                                    <i class="fas fa-clock"></i> Pending
+                                                </span>
+                                            <% } else if (request.status === 'approved') { %>
+                                                <span class="badge badge-success badge-lg">
+                                                    <i class="fas fa-check-circle"></i> Approved
+                                                </span>
+                                            <% } else if (request.status === 'rejected') { %>
+                                                <span class="badge badge-danger badge-lg">
+                                                    <i class="fas fa-times-circle"></i> Rejected
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                    </div>
+
+                                    <div class="request-body">
+                                        <div class="request-details">
+                                            <div class="detail-item">
+                                                <i class="fas fa-calendar-alt"></i>
+                                                <div>
+                                                    <strong>Duration</strong>
+                                                    <p><%= new Date(request.startDate).toLocaleDateString() %> to <%= new Date(request.endDate).toLocaleDateString() %></p>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-tag"></i>
+                                                <div>
+                                                    <strong>Type</strong>
+                                                    <p><%= request.leaveType.charAt(0).toUpperCase() + request.leaveType.slice(1) %></p>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-clock"></i>
+                                                <div>
+                                                    <strong>Submitted</strong>
+                                                    <p><%= new Date(request.createdAt).toLocaleString() %></p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="request-reason">
+                                            <strong>Reason:</strong>
+                                            <p><%= request.reason %></p>
+                                        </div>
+
+                                        <% if (request.reviewComments) { %>
+                                            <div class="review-comments">
+                                                <strong>Review Comments:</strong>
+                                                <p><%= request.reviewComments %></p>
+                                                <small class="text-muted">
+                                                    Reviewed on <%= new Date(request.reviewedAt).toLocaleString() %>
+                                                </small>
+                                            </div>
+                                        <% } %>
+                                    </div>
+
+                                    <% if (request.status === 'pending') { %>
+                                        <div class="request-actions">
+                                            <button class="btn btn-success" onclick="reviewLeave('<%= request._id %>', 'approved')">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                            <button class="btn btn-danger" onclick="reviewLeave('<%= request._id %>', 'rejected')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Review Modal -->
+    <div class="modal" id="reviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Review Leave Request</h3>
+                <button class="close-modal" onclick="closeReviewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <input type="hidden" id="reviewLeaveId">
+                    <input type="hidden" id="reviewAction">
+                    
+                    <div class="form-group">
+                        <label>Comments (Optional)</label>
+                        <textarea class="form-control" id="reviewComments" rows="4" placeholder="Add any comments or notes..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-check"></i> Submit Review
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-block" onclick="closeReviewModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .leave-requests-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .leave-request-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .leave-request-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .leave-request-card.pending {
+            border-left-color: #f39c12;
+        }
+
+        .leave-request-card.approved {
+            border-left-color: #2ecc71;
+        }
+
+        .leave-request-card.rejected {
+            border-left-color: #e74c3c;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .student-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: #2c3e50;
+        }
+
+        .student-info p {
+            margin: 0;
+        }
+
+        .badge-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .request-body {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .request-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .detail-item i {
+            color: #3498db;
+            margin-top: 0.25rem;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: #7f8c8d;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item p {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .request-reason {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .request-reason strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .request-reason p {
+            margin: 0;
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+
+        .review-comments {
+            background: #e8f5e9;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .review-comments strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #27ae60;
+        }
+
+        .review-comments p {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .request-actions button {
+            flex: 1;
+        }
+    </style>
+
+    <script>
+        let currentLeaveId = null;
+        let currentAction = null;
+
+        function reviewLeave(leaveId, action) {
+            currentLeaveId = leaveId;
+            currentAction = action;
+            
+            document.getElementById('reviewLeaveId').value = leaveId;
+            document.getElementById('reviewAction').value = action;
+            document.getElementById('reviewModal').classList.add('show');
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').classList.remove('show');
+            document.getElementById('reviewForm').reset();
+        }
+
+        document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const leaveId = document.getElementById('reviewLeaveId').value;
+            const action = document.getElementById('reviewAction').value;
+            const comments = document.getElementById('reviewComments').value;
+
+            try {
+                const response = await fetch(`/leave/review/${leaveId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, comments })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Leave request ${action} successfully`, 'success');
+                    closeReviewModal();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    throw new Error(data.message || 'Failed to review leave request');
+                }
+            } catch (error) {
+                showToast(error.message || 'Failed to review leave request', 'error');
+            }
+        });
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

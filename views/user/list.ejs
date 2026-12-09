@@ -1,0 +1,260 @@
+<% const title = 'Manage Users'; const currentPage = 'users'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="/dashboard" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>Manage Users</h1>
+            <p>View and manage system users</p>
+        </div>
+        <div class="header-actions">
+            <a href="/user/create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create User
+            </a>
+        </div>
+    </div>
+    
+    <div class="filters-bar">
+        <form method="GET" class="filters-form">
+            <input type="text" name="search" placeholder="Search users..." value="<%= filters.search || '' %>">
+            <select name="role">
+                <option value="">All Roles</option>
+                <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                <option value="principal" <%= filters.role === 'principal' ? 'selected' : '' %>>Principal</option>
+                <option value="hod" <%= filters.role === 'hod' ? 'selected' : '' %>>HOD</option>
+                <option value="teacher" <%= filters.role === 'teacher' ? 'selected' : '' %>>Teacher</option>
+                <option value="student" <%= filters.role === 'student' ? 'selected' : '' %>>Student</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+    </div>
+    
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (users.length > 0) { %>
+                    <% users.forEach(user => { %>
+                        <tr>
+                            <td><%= user.USER_ID %></td>
+                            <td><strong><%= user.USERNAME %></strong></td>
+                            <td><%= user.FULLNAME %></td>
+                            <td><%= user.EMAIL || 'N/A' %></td>
+                            <td>
+                                <span class="badge badge-<%= user.ROLE === 'admin' ? 'danger' : user.ROLE === 'teacher' ? 'primary' : 'info' %>">
+                                    <%= user.ROLE.toUpperCase() %>
+                                </span>
+                            </td>
+                            <td><%= user.DEPARTMENT || 'N/A' %></td>
+                            <td>
+                                <span class="badge badge-<%= user.ISACTIVE ? 'success' : 'secondary' %>">
+                                    <%= user.ISACTIVE ? 'Active' : 'Inactive' %>
+                                </span>
+                            </td>
+                            <td><%= new Date(user.createdAt).toLocaleDateString() %></td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-<%= user.ISACTIVE ? 'warning' : 'success' %> toggle-status-btn" 
+                                            data-user-id="<%= user.USER_ID %>"
+                                            data-is-active="<%= user.ISACTIVE %>"
+                                            title="<%= user.ISACTIVE ? 'Deactivate User' : 'Activate User' %>">
+                                        <i class="fas fa-<%= user.ISACTIVE ? 'ban' : 'check' %>"></i>
+                                        <%= user.ISACTIVE ? 'Deactivate' : 'Activate' %>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-user-btn" 
+                                            data-user-id="<%= user.USER_ID %>"
+                                            title="Delete User">
+                                        <i class="fas fa-trash"></i>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="9" class="text-center">No users found</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<style>
+.table-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.btn-group button {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+}
+.btn-group button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.btn-group button:active {
+    transform: translateY(0);
+}
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+}
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+.btn-danger:hover {
+    background-color: #c82333;
+}
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+.btn-success:hover {
+    background-color: #218838;
+}
+.btn-warning {
+    background-color: #ff9800;
+    color: white;
+}
+.btn-warning:hover {
+    background-color: #e68900;
+}
+.btn-info {
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+}
+.btn-info:hover {
+    background-color: #138496;
+}
+</style>
+<script>
+console.log('User management script loaded');
+
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, attaching event listeners');
+    
+    // Attach event listeners to all toggle status buttons
+    const toggleButtons = document.querySelectorAll('.toggle-status-btn');
+    console.log('Found toggle buttons:', toggleButtons.length);
+    
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const userId = this.getAttribute('data-user-id');
+            console.log('Toggle status clicked for user:', userId);
+            await toggleStatus(userId);
+        });
+    });
+    
+    // Attach event listeners to all delete buttons
+    const deleteButtons = document.querySelectorAll('.delete-user-btn');
+    console.log('Found delete buttons:', deleteButtons.length);
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const userId = this.getAttribute('data-user-id');
+            console.log('Delete clicked for user:', userId);
+            await deleteUser(userId);
+        });
+    });
+});
+
+async function toggleStatus(userId) {
+    console.log('Toggle status called for user:', userId);
+    
+    try {
+        const response = await fetch(`/user/${userId}/toggle-status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Result:', result);
+        
+        if (result.success) {
+            alert('User status updated successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error toggling status:', error);
+        alert('Failed to update user status: ' + error.message);
+    }
+}
+
+async function deleteUser(userId) {
+    console.log('Delete user called for user:', userId);
+    
+    if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        console.log('Delete cancelled by user');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/user/${userId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Result:', result);
+        
+        if (result.success) {
+            alert('User deleted successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error deleting user:', error);
+        alert('Failed to delete user: ' + error.message);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="dashboard-container">
+        <%- include('../partials/sidebar') %>
+        
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1><%= classDetail.CLASSNAME %> - Attendance Report</h1>
+                    <p class="text-muted"><%= classDetail.SUBJECT %> | <%= classDetail.BRANCH %></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-success" onclick="exportExcel()">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button class="btn btn-danger" onclick="exportPdf()">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Filter by Date Range</h3>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="date-filter-form">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <label>Start Date</label>
+                                    <input type="date" name="startDate" class="form-control" value="<%= startDate || '' %>">
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <label>End Date</label>
+                                    <input type="date" name="endDate" class="form-control" value="<%= endDate || '' %>">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary btn-block">
+                                        <i class="fas fa-filter"></i> Filter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Class Statistics</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h4><%= studentAttendance.length %></h4>
+                                <p>Total Students</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="stat-content">
+                                <% 
+                                const avgAttendance = studentAttendance.length > 0 
+                                    ? studentAttendance.reduce((sum, s) => sum + s.percentage, 0) / studentAttendance.length 
+                                    : 0;
+                                %>
+                                <h4><%= Math.round(avgAttendance * 100) / 100 %>%</h4>
+                                <p>Average Attendance</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning">
+                                <i class="fas fa-user-times"></i>
+                            </div>
+                            <div class="stat-content">
+                                <% const defaultersCount = studentAttendance.filter(s => s.percentage < 75).length; %>
+                                <h4><%= defaultersCount %></h4>
+                                <p>Below 75%</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-info">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <% const totalClasses = studentAttendance.length > 0 ? studentAttendance[0].total : 0; %>
+                                <h4><%= totalClasses %></h4>
+                                <p>Total Classes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Student-wise Attendance</h3>
+                </div>
+                <div class="card-body">
+                    <% if (studentAttendance.length === 0) { %>
+                        <div class="empty-state">
+                            <i class="fas fa-users-slash"></i>
+                            <h3>No Students Enrolled</h3>
+                            <p>No students are enrolled in this class yet</p>
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Present</th>
+                                        <th>Absent</th>
+                                        <th>Total</th>
+                                        <th>Attendance %</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% studentAttendance.forEach(record => { %>
+                                        <%
+                                        let progressBarClass = 'bg-success';
+                                        let progressWidth = record.percentage;
+                                        if (record.percentage < 50) {
+                                            progressBarClass = 'bg-danger';
+                                        } else if (record.percentage < 75) {
+                                            progressBarClass = 'bg-warning';
+                                        }
+                                        %>
+                                        <tr>
+                                            <td><strong><%= record.student.ROLLNO %></strong></td>
+                                            <td><%= record.student.FULLNAME %></td>
+                                            <td><span class="badge badge-success"><%= record.present %></span></td>
+                                            <td><span class="badge badge-danger"><%= record.absent %></span></td>
+                                            <td><%= record.total %></td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress">
+                                                        <div class="progress-bar <%- progressBarClass %>" data-width="<%- progressWidth %>">
+                                                        </div>
+                                                    </div>
+                                                    <span class="progress-label"><%- record.percentage %>%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <% if (record.percentage >= 75) { %>
+                                                    <span class="badge badge-success">Good</span>
+                                                <% } else if (record.percentage >= 50) { %>
+                                                    <span class="badge badge-warning">Below Threshold</span>
+                                                <% } else { %>
+                                                    <span class="badge badge-danger">Critical</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Attendance Distribution</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .date-filter-form .form-group {
+            margin-bottom: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-content h4 {
+            font-size: 1.75rem;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .stat-content p {
+            margin: 0;
+            color: #7f8c8d;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress {
+            flex: 1;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            min-width: 50px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Set progress bar widths dynamically
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.progress-bar[data-width]').forEach(function(bar) {
+                bar.style.width = bar.getAttribute('data-width') + '%';
+            });
+        });
+
+        // Attendance Distribution Chart
+        const attendanceData = <%- JSON.stringify(studentAttendance) %>;
+        
+        const ranges = {
+            'Excellent (90-100%)': 0,
+            'Good (75-89%)': 0,
+            'Below Threshold (50-74%)': 0,
+            'Critical (Below 50%)': 0
+        };
+
+        attendanceData.forEach(function(s) {
+            if (s.percentage >= 90) {
+                ranges['Excellent (90-100%)']++;
+            } else if (s.percentage >= 75) {
+                ranges['Good (75-89%)']++;
+            } else if (s.percentage >= 50) {
+                ranges['Below Threshold (50-74%)']++;
+            } else {
+                ranges['Critical (Below 50%)']++;
+            }
+        });
+
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(ranges),
+                datasets: [{
+                    label: 'Number of Students',
+                    data: Object.values(ranges),
+                    backgroundColor: [
+                        'rgba(46, 204, 113, 0.8)',
+                        'rgba(52, 152, 219, 0.8)',
+                        'rgba(241, 196, 15, 0.8)',
+                        'rgba(231, 76, 60, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(46, 204, 113)',
+                        'rgb(52, 152, 219)',
+                        'rgb(241, 196, 15)',
+                        'rgb(231, 76, 60)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        function exportExcel() {
+            const params = new URLSearchParams(window.location.search);
+            window.location.href = `/reports/export/<%= classDetail._id %>?${params.toString()}`;
+            showToast('Exporting to Excel...', 'info');
+        }
+
+        function exportPdf() {
+            const params = new URLSearchParams(window.location.search);
+            window.location.href = `/reports/pdf/<%= classDetail._id %>?${params.toString()}`;
+            showToast('Generating PDF...', 'info');
+        }
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

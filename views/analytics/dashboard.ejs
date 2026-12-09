@@ -1,0 +1,636 @@
+<% const title = 'Analytics'; const currentPage = 'analytics'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1>Analytics Dashboard</h1>
+            <p>Insights and trends across all classes - <strong><%= periodLabel %></strong></p>
+        </div>
+    </div>
+    
+    <!-- Period Filter -->
+    <div class="filters-card">
+        <form method="GET" action="/analytics" class="filters-form" id="periodForm">
+            <div class="filter-group">
+                <label>View Period:</label>
+                <select name="period" id="periodSelect">
+                    <option value="semester" <%= period === 'semester' || (!period && !startDate) ? 'selected' : '' %>>Current Semester</option>
+                    <option value="today" <%= period === 'today' ? 'selected' : '' %>>Today</option>
+                    <option value="week" <%= period === 'week' ? 'selected' : '' %>>Last 7 Days</option>
+                    <option value="month" <%= period === 'month' ? 'selected' : '' %>>Last Month</option>
+                    <option value="custom" <%= period === 'custom' || (startDate && endDate) ? 'selected' : '' %>>Custom Range</option>
+                </select>
+            </div>
+            
+            <% if (branches && branches.length > 0) { %>
+            <div class="filter-group">
+                <label>Branch:</label>
+                <select name="branch" id="branchSelect">
+                    <option value="">All Branches</option>
+                    <% branches.forEach(branch => { %>
+                        <option value="<%= branch %>" <%= selectedBranch === branch ? 'selected' : '' %>><%= branch %></option>
+                    <% }); %>
+                </select>
+            </div>
+            <% } %>
+            
+            <div class="filter-group date-range-field" id="dateRangeGroup" style="<%= period === 'custom' || (startDate && endDate && !period) ? 'display: flex;' : 'display: none;' %>">
+                <label>From:</label>
+                <input type="date" name="startDate" value="<%= startDate || '' %>" id="startDate">
+            </div>
+            <div class="filter-group date-range-field" id="dateRangeGroup2" style="<%= period === 'custom' || (startDate && endDate && !period) ? 'display: flex;' : 'display: none;' %>">
+                <label>To:</label>
+                <input type="date" name="endDate" value="<%= endDate || '' %>" id="endDate">
+            </div>
+            <button type="button" class="btn btn-primary" id="applyBtn" style="<%= period === 'custom' || (startDate && endDate && !period) ? 'display: inline-block;' : 'display: none;' %>">
+                <i class="fas fa-check"></i> Apply
+            </button>
+            <div id="loadingIndicator" style="display: none; margin-left: 10px;">
+                <i class="fas fa-spinner fa-spin"></i> Loading...
+            </div>
+        </form>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary"><i class="fas fa-chalkboard"></i></div>
+            <div class="stat-content">
+                <div class="stat-value"><%= totalClasses %></div>
+                <div class="stat-label">Total Classes</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-success"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-content">
+                <div class="stat-value"><%= totalStudents %></div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-danger"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-content">
+                <div class="stat-value"><%= studentsAtRisk.length %></div>
+                <div class="stat-label">At Risk Students</div>
+            </div>
+        </div>
+    </div>
+    
+    <% if (totalClasses === 0) { %>
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>No Classes Found</strong>
+        <p>You don't have access to any classes yet. Please create a class or contact your administrator.</p>
+    </div>
+    <% } else { %>
+    
+    <div class="analytics-grid">
+        <div class="chart-card">
+            <h3>Class-wise Average Attendance</h3>
+            <% if (classWiseStats && classWiseStats.length > 0) { %>
+                <p class="text-muted small">Showing data for <%= classWiseStats.length %> class(es)</p>
+            <% } %>
+            <div style="position: relative; height: 300px;">
+                <canvas id="classWiseChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <h3>Attendance Status Distribution</h3>
+            <% if (attendanceStats && attendanceStats.length > 0) { %>
+                <p class="text-muted small">Total records: <%= attendanceStats.reduce((sum, s) => sum + parseInt(s.count), 0) %></p>
+            <% } else { %>
+                <p class="text-muted small">No attendance data found for the selected period</p>
+            <% } %>
+            <div style="position: relative; height: 300px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-card">
+        <h3>Students At Risk (Below <%= threshold %>%)</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Class</th>
+                    <th>Attendance %</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (studentsAtRisk.length > 0) { %>
+                    <% studentsAtRisk.forEach(student => { %>
+                        <tr>
+                            <td><%= student.NAME %></td>
+                            <td><%= student.ROLLNO %></td>
+                            <td><%= student.class ? student.class.CLASSNAME : 'N/A' %></td>
+                            <td>
+                                <span class="badge badge-danger">
+                                    <%= student.periodAttendance.percentage %>%
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/reports/student/<%= student.STUDENT_ID %>?period=<%= period || '' %>&startDate=<%= startDate || '' %>&endDate=<%= endDate || '' %>" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View Report
+                                </a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr><td colspan="5" class="text-center">No students at risk</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <% } %>
+</main>
+<%- include('../partials/footer') %>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+<script>
+(function() {
+    'use strict';
+    
+    console.log('Analytics script starting...');
+    console.log('Chart available:', typeof Chart !== 'undefined');
+    
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js failed to load!');
+        alert('Chart library failed to load. Please refresh the page.');
+        return;
+    }
+    
+    console.log('Chart.js version:', Chart.version);
+
+    // Handle period selection
+    const periodSelect = document.getElementById('periodSelect');
+    const dateRangeGroup = document.getElementById('dateRangeGroup');
+    const dateRangeGroup2 = document.getElementById('dateRangeGroup2');
+    const applyBtn = document.getElementById('applyBtn');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+
+    function showLoading() {
+        loadingIndicator.style.display = 'inline-block';
+        periodSelect.disabled = true;
+        if (applyBtn) applyBtn.disabled = true;
+    }
+
+    function toggleDateRange() {
+        const isCustomRange = periodSelect.value === 'custom';
+        
+        // Toggle visibility
+        dateRangeGroup.style.display = isCustomRange ? 'flex' : 'none';
+        dateRangeGroup2.style.display = isCustomRange ? 'flex' : 'none';
+        applyBtn.style.display = isCustomRange ? 'inline-block' : 'none';
+        
+        // Clear date values when not using custom range
+        if (!isCustomRange) {
+            startDateInput.value = '';
+            endDateInput.value = '';
+        }
+    }
+
+    // Initialize on page load
+    toggleDateRange();
+    
+    // Handle period dropdown change
+    periodSelect.addEventListener('change', function() {
+        const selectedValue = periodSelect.value;
+        console.log('Period changed to:', selectedValue);
+        
+        toggleDateRange();
+        
+        // If not custom range, navigate immediately
+        if (selectedValue !== 'custom') {
+            showLoading();
+            
+            // Build URL preserving branch filter
+            const branchSelect = document.getElementById('branchSelect');
+            let url = '/analytics?period=' + encodeURIComponent(selectedValue);
+            if (branchSelect && branchSelect.value) {
+                url += '&branch=' + encodeURIComponent(branchSelect.value);
+            }
+            console.log('Navigating to:', url);
+            
+            // Use location.assign for proper navigation
+            window.location.assign(url);
+        }
+    });
+    
+    // Handle branch filter change
+    const branchSelect = document.getElementById('branchSelect');
+    if (branchSelect) {
+        branchSelect.addEventListener('change', function() {
+            const selectedBranch = this.value;
+            console.log('Branch changed to:', selectedBranch);
+            
+            showLoading();
+            
+            // Build URL preserving period filter
+            const currentPeriod = periodSelect.value || 'semester';
+            let url = '/analytics?period=' + encodeURIComponent(currentPeriod);
+            if (selectedBranch) {
+                url += '&branch=' + encodeURIComponent(selectedBranch);
+            }
+            
+            // Add date range if in custom mode
+            if (currentPeriod === 'custom') {
+                const start = startDateInput.value;
+                const end = endDateInput.value;
+                if (start) url += '&startDate=' + encodeURIComponent(start);
+                if (end) url += '&endDate=' + encodeURIComponent(end);
+            }
+            
+            console.log('Navigating to:', url);
+            window.location.assign(url);
+        });
+    }
+    
+    // Handle Apply button click for custom range
+    applyBtn.addEventListener('click', function() {
+        const period = periodSelect.value;
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+        
+        console.log('Apply clicked - Period:', period, 'Start:', startDate, 'End:', endDate);
+        
+        // Validate custom range
+        if (period === 'custom') {
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date must be before end date');
+                return;
+            }
+        }
+        
+        showLoading();
+        
+        // Build URL with all parameters
+        let url = '/analytics?period=' + encodeURIComponent(period);
+        if (startDate) url += '&startDate=' + encodeURIComponent(startDate);
+        if (endDate) url += '&endDate=' + encodeURIComponent(endDate);
+        
+        console.log('Navigating to:', url);
+        window.location.assign(url);
+    });
+
+    // Class-wise chart (LINE GRAPH)
+    const classWiseData = <%- JSON.stringify(classWiseStats) %>;
+    console.log('Class-wise data:', classWiseData);
+
+    if (classWiseData && classWiseData.length > 0) {
+        const ctx1 = document.getElementById('classWiseChart');
+        if (ctx1) {
+            try {
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: classWiseData.map(function(c) { return c.className; }),
+                        datasets: [{
+                            label: 'Average Attendance %',
+                            data: classWiseData.map(function(c) { return c.averageAttendance; }),
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 8,
+                            pointHoverBackgroundColor: '#667eea',
+                            pointHoverBorderColor: '#fff',
+                            pointHoverBorderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                grid: {
+                                    color: '#f0f0f0'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Attendance: ' + context.parsed.y.toFixed(2) + '%';
+                                    },
+                                    afterLabel: function(context) {
+                                        const classData = classWiseData[context.dataIndex];
+                                        return 'Students: ' + classData.totalStudents + '\nRecords: ' + classData.totalRecords;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('Line chart created');
+            } catch (e) {
+                console.error('Line chart error:', e);
+            }
+        }
+    }
+
+    // Status distribution chart (PIE CHART with proper colors)
+    const statusData = <%- JSON.stringify(attendanceStats) %>;
+    console.log('Status data:', statusData);
+
+    if (statusData && statusData.length > 0) {
+        const ctx2 = document.getElementById('statusChart');
+        if (ctx2) {
+            try {
+                // Define colors for each status - RED for absent
+                const statusColorMap = {
+                    'present': '#28a745',    // Green
+                    'absent': '#dc3545',     // Red
+                    'late': '#ffc107',       // Yellow
+                    'excused': '#17a2b8',    // Blue
+                    'on-leave': '#6c757d'    // Gray
+                };
+                
+                const labels = [];
+                const values = [];
+                const colors = [];
+                
+                statusData.forEach(function(s) {
+                    const status = s.STATUS || 'Unknown';
+                    const label = status.charAt(0).toUpperCase() + status.slice(1);
+                    labels.push(label);
+                    values.push(parseInt(s.count));
+                    colors.push(statusColorMap[status.toLowerCase()] || '#6c757d');
+                });
+                
+                console.log('Pie chart - Labels:', labels);
+                console.log('Pie chart - Values:', values);
+                console.log('Pie chart - Colors:', colors);
+                
+                new Chart(ctx2, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: colors,
+                            borderWidth: 2,
+                            borderColor: '#fff',
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: {
+                                        size: 13,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12,
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.parsed || 0;
+                                        const total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return label + ': ' + value + ' (' + percentage + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('Pie chart created');
+            } catch (e) {
+                console.error('Pie chart error:', e);
+            }
+        }
+    }
+    
+    console.log('Analytics script completed');
+})();
+</script>
+<style>
+.filters-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.filters-form {
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.filter-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+}
+.filter-group select,
+.filter-group input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.empty-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #999;
+}
+.empty-chart i {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+.empty-chart p {
+    font-size: 16px;
+    margin: 0;
+}
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.chart-card h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: #333;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+}
+.stat-icon.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.stat-icon.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+.stat-icon.bg-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+}
+.stat-content {
+    flex: 1;
+}
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+.stat-label {
+    font-size: 14px;
+    color: #666;
+}
+.table-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.table-card h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+}
+.alert {
+    background: #d1ecf1;
+    border: 1px solid #bee5eb;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+.alert i {
+    font-size: 24px;
+    color: #0c5460;
+    margin-top: 2px;
+}
+.alert strong {
+    display: block;
+    color: #0c5460;
+    margin-bottom: 5px;
+    font-size: 16px;
+}
+.alert p {
+    margin: 0;
+    color: #0c5460;
+    font-size: 14px;
+}
+.alert-info {
+    background: #d1ecf1;
+    border-color: #bee5eb;
+}
+.text-muted {
+    color: #6c757d;
+}
+.small {
+    font-size: 13px;
+}
+#loadingIndicator {
+    color: #667eea;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#loadingIndicator i {
+    font-size: 16px;
+}
+</style>
+</body>
+</html>

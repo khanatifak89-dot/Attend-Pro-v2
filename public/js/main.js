@@ -1,0 +1,271 @@
+// Main JavaScript for AttendPro Enhanced
+
+// Sidebar Toggle
+document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+});
+
+// Theme Toggle
+function toggleTheme() {
+    console.log('Toggle theme called');
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    console.log('Theme set to:', isDark ? 'dark' : 'light');
+    
+    // Update dark mode toggle if on settings page
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    if (darkModeToggle) {
+        darkModeToggle.checked = isDark;
+    }
+    
+    // Update icon in navbar
+    const darkModeBtn = document.querySelector('.dropdown-item[onclick="toggleTheme()"]');
+    if (darkModeBtn) {
+        const icon = darkModeBtn.querySelector('i');
+        if (icon) {
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        darkModeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Light Mode' : '<i class="fas fa-moon"></i> Dark Mode';
+    }
+}
+
+// Make toggleTheme globally accessible
+window.toggleTheme = toggleTheme;
+
+// Load saved theme
+document.addEventListener('DOMContentLoaded', function() {
+    const savedTheme = localStorage.getItem('theme');
+    console.log('Saved theme:', savedTheme);
+    
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+        console.log('Dark theme applied');
+        
+        // Update toggle if on settings page
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (darkModeToggle) {
+            darkModeToggle.checked = true;
+        }
+        
+        // Update navbar button
+        const darkModeBtn = document.querySelector('.dropdown-item[onclick="toggleTheme()"]');
+        if (darkModeBtn) {
+            darkModeBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+    }
+});
+
+// Dropdown Menus
+document.querySelectorAll('.dropdown').forEach(dropdown => {
+    const btn = dropdown.querySelector('.navbar-btn, .user-btn');
+    const menu = dropdown.querySelector('.dropdown-menu');
+    
+    btn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('show');
+    });
+});
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', () => {
+    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        menu.classList.remove('show');
+    });
+});
+
+// Load Notifications
+async function loadNotifications() {
+    try {
+        const res = await fetch('/notifications?unreadOnly=true');
+        const html = await res.text();
+        document.getElementById('notificationList').innerHTML = html;
+    } catch (err) {
+        console.error('Failed to load notifications:', err);
+    }
+}
+
+// Mark notification as read
+async function markAsRead(notificationId) {
+    try {
+        await fetch(`/notifications/${notificationId}/read`, { method: 'POST' });
+        loadNotifications();
+    } catch (err) {
+        console.error('Failed to mark as read:', err);
+    }
+}
+
+// Global Search
+const searchInput = document.getElementById('globalSearch');
+searchInput?.addEventListener('input', debounce(async (e) => {
+    const query = e.target.value;
+    if (query.length < 2) return;
+    
+    // Implement search functionality
+    console.log('Searching for:', query);
+}, 300));
+
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Toast Notifications
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Confirm Dialog
+function confirmAction(message) {
+    return confirm(message);
+}
+
+// Format Date
+function formatDate(date) {
+    return new Date(date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+// Format Time
+function formatTime(date) {
+    return new Date(date).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+// Export to Excel (placeholder)
+async function exportToExcel(classId) {
+    try {
+        const res = await fetch(`/reports/export/${classId}`);
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `attendance-${classId}.xlsx`;
+        a.click();
+    } catch (err) {
+        showToast('Failed to export', 'error');
+    }
+}
+
+// Print Report
+function printReport() {
+    window.print();
+}
+
+// Copy to Clipboard
+async function copyToClipboard(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard', 'success');
+    } catch (err) {
+        showToast('Failed to copy', 'error');
+    }
+}
+
+// Initialize tooltips (if using a tooltip library)
+document.querySelectorAll('[data-tooltip]').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+        const tooltip = document.createElement('div');
+        tooltip.className = 'tooltip';
+        tooltip.textContent = e.target.dataset.tooltip;
+        document.body.appendChild(tooltip);
+        
+        const rect = e.target.getBoundingClientRect();
+        tooltip.style.top = `${rect.top - tooltip.offsetHeight - 8}px`;
+        tooltip.style.left = `${rect.left + (rect.width - tooltip.offsetWidth) / 2}px`;
+    });
+    
+    el.addEventListener('mouseleave', () => {
+        document.querySelectorAll('.tooltip').forEach(t => t.remove());
+    });
+});
+
+// Form Validation Helper
+function validateForm(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return false;
+    
+    const inputs = form.querySelectorAll('[required]');
+    let isValid = true;
+    
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            input.classList.add('error');
+            isValid = false;
+        } else {
+            input.classList.remove('error');
+        }
+    });
+    
+    return isValid;
+}
+
+// Auto-save form data to localStorage
+function enableAutoSave(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    
+    // Load saved data
+    const savedData = localStorage.getItem(`form-${formId}`);
+    if (savedData) {
+        const data = JSON.parse(savedData);
+        Object.keys(data).forEach(key => {
+            const input = form.querySelector(`[name="${key}"]`);
+            if (input) input.value = data[key];
+        });
+    }
+    
+    // Save on input
+    form.addEventListener('input', debounce(() => {
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        localStorage.setItem(`form-${formId}`, JSON.stringify(data));
+    }, 500));
+    
+    // Clear on submit
+    form.addEventListener('submit', () => {
+        localStorage.removeItem(`form-${formId}`);
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    // Load notifications if user is logged in
+    if (document.getElementById('notificationList')) {
+        loadNotifications();
+        setInterval(loadNotifications, 60000); // Refresh every minute
+    }
+    
+    // Initialize any auto-save forms
+    document.querySelectorAll('[data-autosave]').forEach(form => {
+        enableAutoSave(form.id);
+    });
+});

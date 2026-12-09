@@ -1,0 +1,110 @@
+<% const title = 'My Classes'; const currentPage = 'classes'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1>My Classes</h1>
+            <p>Manage your classes and students</p>
+        </div>
+        <div class="header-actions">
+            <a href="/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <a href="/class/create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Class
+            </a>
+        </div>
+    </div>
+    
+    <div class="filters-bar">
+        <form method="GET" class="filters-form">
+            <input type="text" name="search" placeholder="Search classes..." value="<%= filters.search || '' %>">
+            <select name="branch">
+                <option value="">All Branches</option>
+                <option value="CSE" <%= filters.branch === 'CSE' ? 'selected' : '' %>>CSE</option>
+                <option value="ECE" <%= filters.branch === 'ECE' ? 'selected' : '' %>>ECE</option>
+                <option value="ME" <%= filters.branch === 'ME' ? 'selected' : '' %>>ME</option>
+            </select>
+            <select name="year">
+                <option value="">All Years</option>
+                <option value="1st Year" <%= filters.year === '1st Year' ? 'selected' : '' %>>1st Year</option>
+                <option value="2nd Year" <%= filters.year === '2nd Year' ? 'selected' : '' %>>2nd Year</option>
+                <option value="3rd Year" <%= filters.year === '3rd Year' ? 'selected' : '' %>>3rd Year</option>
+                <option value="4th Year" <%= filters.year === '4th Year' ? 'selected' : '' %>>4th Year</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+    </div>
+    
+    <div class="classes-grid">
+        <% if (classes && classes.length > 0) { %>
+            <% classes.forEach(cls => { %>
+                <div class="class-card">
+                    <div class="class-card-header">
+                        <h3><%= cls.CLASSNAME %></h3>
+                        <div class="class-actions">
+                            <button class="btn-icon" onclick="deleteClass('<%= cls.CLASS_ID %>')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="class-card-body">
+                        <div class="class-info">
+                            <i class="fas fa-book"></i>
+                            <span><%= cls.SUBJECT %></span>
+                        </div>
+                        <div class="class-info">
+                            <i class="fas fa-code-branch"></i>
+                            <span><%= cls.BRANCH %> - <%= cls.YEAR %></span>
+                        </div>
+                        <div class="class-info">
+                            <i class="fas fa-clock"></i>
+                            <span><%= cls.CLASSTIME %></span>
+                        </div>
+                        <div class="class-info">
+                            <i class="fas fa-users"></i>
+                            <span><%= cls.studentCount %> Students</span>
+                        </div>
+                    </div>
+                    <div class="class-card-footer">
+                        <a href="/class/<%= cls.CLASS_ID %>" class="btn btn-sm btn-primary">View Details</a>
+                        <a href="/attendance/qr/<%= cls.CLASS_ID %>" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-qrcode"></i> QR Code
+                        </a>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="empty-state-large">
+                <i class="fas fa-chalkboard"></i>
+                <h3>No classes found</h3>
+                <p>Create your first class to get started</p>
+                <a href="/class/create" class="btn btn-primary">Create Class</a>
+            </div>
+        <% } %>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<script>
+async function deleteClass(classId) {
+    if (!confirm('Are you sure? This will delete all students and attendance records.')) return;
+    try {
+        const res = await fetch(`/class/${classId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Failed to delete class');
+        }
+    } catch (err) {
+        alert('Error deleting class');
+    }
+}
+</script>
+</body>
+</html>

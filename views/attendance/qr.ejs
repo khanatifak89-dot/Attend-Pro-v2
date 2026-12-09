@@ -1,0 +1,244 @@
+<% const title = 'QR Code - ' + classDetail.CLASSNAME; const currentPage = 'classes'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
+<body>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <a href="javascript:history.back()" class="btn btn-secondary" style="padding: 8px 16px; margin-bottom: 12px; display: inline-flex;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>Attendance QR Code</h1>
+            <p><%= classDetail.CLASSNAME %> - <%= classDetail.SUBJECT %></p>
+        </div>
+    </div>
+    
+    <div class="qr-container">
+        <div class="qr-card">
+            <div class="qr-header">
+                <h2>Scan to Mark Attendance</h2>
+                <p>Students can scan this QR code to mark their attendance</p>
+            </div>
+            
+            <div class="qr-code-display">
+                <div id="qrCodeContainer">
+                    <img src="<%= qrCode %>" alt="Attendance QR Code" id="qrImage">
+                </div>
+                <div id="qrExpired" style="display: none;">
+                    <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #dc3545; margin-bottom: 16px;"></i>
+                    <h3>QR Code Expired</h3>
+                    <p>This QR code has expired. Please refresh the page to generate a new one.</p>
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <i class="fas fa-sync"></i> Generate New QR Code
+                    </button>
+                </div>
+            </div>
+            
+            <div class="qr-info">
+                <div class="info-row">
+                    <span class="label">Class:</span>
+                    <span class="value"><%= classDetail.CLASSNAME %></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Time:</span>
+                    <span class="value"><%= classDetail.CLASSTIME %></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Room:</span>
+                    <span class="value"><%= classDetail.ROOMNO || 'N/A' %></span>
+                </div>
+                <div class="info-row" id="timerRow">
+                    <span class="label">
+                        <i class="fas fa-clock"></i> Time Remaining:
+                    </span>
+                    <span class="value timer-value" id="timeRemaining">5:00</span>
+                </div>
+            </div>
+            
+            <div class="qr-actions">
+                <button class="btn btn-primary" onclick="printQR()">
+                    <i class="fas fa-print"></i> Print QR Code
+                </button>
+                <button class="btn btn-secondary" onclick="downloadQR()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+                <button class="btn btn-secondary" onclick="copyLink()">
+                    <i class="fas fa-link"></i> Copy Link
+                </button>
+            </div>
+            
+            <div class="qr-url">
+                <p>Direct URL:</p>
+                <input type="text" value="<%= attendanceUrl %>" readonly id="attendanceUrl">
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<style>
+.qr-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+.qr-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+}
+.qr-header h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+.qr-header p {
+    color: #666;
+    margin-bottom: 30px;
+}
+.qr-code-display {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    position: relative;
+}
+.qr-code-display img {
+    max-width: 300px;
+    margin: 0 auto;
+    display: block;
+}
+#qrExpired {
+    padding: 40px 20px;
+}
+#qrExpired h3 {
+    color: #dc3545;
+    margin-bottom: 12px;
+}
+#qrExpired p {
+    color: #666;
+    margin-bottom: 24px;
+}
+.qr-info {
+    text-align: left;
+    margin-bottom: 30px;
+}
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+.info-row .label {
+    font-weight: 600;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.info-row .value {
+    font-weight: 500;
+    color: #333;
+}
+.timer-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #667eea;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.timer-value.warning {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: pulse 1s infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+#timerRow {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    padding: 16px 12px;
+    border-radius: 8px;
+    border: 2px solid #667eea;
+    margin-top: 8px;
+}
+#timerRow.warning {
+    background: linear-gradient(135deg, rgba(240, 147, 251, 0.1), rgba(245, 87, 108, 0.1));
+    border-color: #f5576c;
+}
+.qr-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+.qr-url input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+}
+</style>
+<script>
+// QR Code Timer (5 minutes)
+let timeLeft = 5 * 60; // 5 minutes in seconds
+const timerElement = document.getElementById('timeRemaining');
+const timerRow = document.getElementById('timerRow');
+const qrContainer = document.getElementById('qrCodeContainer');
+const expiredContainer = document.getElementById('qrExpired');
+
+function updateTimer() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    // Warning when less than 1 minute
+    if (timeLeft <= 60) {
+        timerElement.classList.add('warning');
+        timerRow.classList.add('warning');
+    }
+    
+    if (timeLeft <= 0) {
+        // QR expired
+        qrContainer.style.display = 'none';
+        timerRow.style.display = 'none';
+        expiredContainer.style.display = 'block';
+        clearInterval(timerInterval);
+    }
+    
+    timeLeft--;
+}
+
+// Start timer
+const timerInterval = setInterval(updateTimer, 1000);
+updateTimer();
+
+function printQR() {
+    window.print();
+}
+function downloadQR() {
+    const link = document.createElement('a');
+    link.download = 'attendance-qr.png';
+    link.href = '<%= qrCode %>';
+    link.click();
+}
+async function copyLink() {
+    const url = document.getElementById('attendanceUrl').value;
+    await navigator.clipboard.writeText(url);
+    alert('Link copied to clipboard!');
+}
+</script>
+</body>
+</html>

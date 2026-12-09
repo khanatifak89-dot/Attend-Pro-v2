@@ -1,0 +1,79 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a href="/dashboard" class="brand-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>AttendPro</span>
+            </a>
+        </div>
+        
+        <div class="navbar-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search classes, students..." id="globalSearch">
+        </div>
+        
+        <div class="navbar-actions">
+            <!-- Notifications -->
+            <div class="navbar-item dropdown">
+                <button class="navbar-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <% if (unreadNotifications && unreadNotifications > 0) { %>
+                        <span class="badge"><%= unreadNotifications %></span>
+                    <% } %>
+                </button>
+                <div class="dropdown-menu" id="notificationDropdown">
+                    <div class="dropdown-header">
+                        <h4>Notifications</h4>
+                        <a href="/notifications/mark-all-read" class="mark-all-read">Mark all read</a>
+                    </div>
+                    <div class="notification-list" id="notificationList">
+                        <div class="loading">Loading...</div>
+                    </div>
+                    <div class="dropdown-footer">
+                        <a href="/notifications">View all notifications</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Menu -->
+            <div class="navbar-item dropdown">
+                <button class="navbar-btn user-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                    </div>
+                    <span class="user-name"><%= user.FULLNAME %></span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="user-info">
+                        <div class="user-avatar-large">
+                            <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                        </div>
+                        <div class="user-details">
+                            <div class="user-name"><%= user.FULLNAME %></div>
+                            <div class="user-role"><%= user.ROLE.toUpperCase() %></div>
+                            <div class="user-email"><%= user.EMAIL %></div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="/settings" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <button class="dropdown-item" onclick="toggleTheme()" id="darkModeButton">
+                        <i class="fas fa-moon"></i> Dark Mode
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <a href="/logout" class="dropdown-item text-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

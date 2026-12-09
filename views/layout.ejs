@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>AttendPro Enhanced</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    
+    <!-- Page-specific CSS -->
+    <% if (typeof pageCSS !== 'undefined') { %>
+        <link rel="stylesheet" href="<%= pageCSS %>">
+    <% } %>
+</head>
+<body class="<%= user && user.PREFERENCES && user.PREFERENCES.theme === 'dark' ? 'dark-theme' : '' %>">
+    
+    <% if (user) { %>
+        <%- include('partials/navbar') %>
+        <%- include('partials/sidebar') %>
+    <% } %>
+    
+    <main class="<%= user ? 'main-content' : 'main-content-full' %>">
+        <!-- Flash Messages -->
+        <% if (typeof message !== 'undefined' && message) { %>
+            <div class="alert alert-<%= messageType || 'info' %>" id="flash-message">
+                <i class="fas fa-<%= messageType === 'error' ? 'exclamation-circle' : messageType === 'success' ? 'check-circle' : 'info-circle' %>"></i>
+                <%= message %>
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        <% } %>
+        
+        <!-- Page Content -->
+        <%- body %>
+    </main>
+    
+    <% if (user) { %>
+        <%- include('partials/footer') %>
+    <% } %>
+    
+    <!-- Main JS -->
+    <script src="/js/main.js"></script>
+    
+    <!-- Page-specific JS -->
+    <% if (typeof pageJS !== 'undefined') { %>
+        <script src="<%= pageJS %>"></script>
+    <% } %>
+    
+    <!-- Auto-hide flash messages -->
+    <script>
+        setTimeout(() => {
+            const flashMsg = document.getElementById('flash-message');
+            if (flashMsg) {
+                flashMsg.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => flashMsg.remove(), 300);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

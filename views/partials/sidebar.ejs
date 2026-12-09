@@ -1,0 +1,90 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+        <nav class="sidebar-nav">
+            <!-- Dashboard -->
+            <a href="/dashboard" class="nav-item <%= currentPage === 'dashboard' ? 'active' : '' %>">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <% if (['admin', 'principal', 'hod', 'teacher'].includes(user.ROLE)) { %>
+                <!-- Classes -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Classes</div>
+                    <a href="/class" class="nav-item <%= currentPage === 'classes' ? 'active' : '' %>">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>My Classes</span>
+                    </a>
+                    <a href="/class/create" class="nav-item <%= currentPage === 'create-class' ? 'active' : '' %>">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create Class</span>
+                    </a>
+                </div>
+                
+                <!-- Analytics -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Analytics</div>
+                    <a href="/analytics" class="nav-item <%= currentPage === 'analytics' ? 'active' : '' %>">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="/reports" class="nav-item <%= currentPage === 'reports' ? 'active' : '' %>">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </a>
+                    <a href="/reports/defaulters" class="nav-item <%= currentPage === 'defaulters' ? 'active' : '' %>">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Defaulters</span>
+                    </a>
+                </div>
+            <% } %>
+            
+            <% if (user.ROLE === 'student') { %>
+                <!-- Student Menu -->
+                <a href="/student/portal" class="nav-item <%= currentPage === 'portal' ? 'active' : '' %>">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>My Portal</span>
+                </a>
+                <a href="/student/attendance" class="nav-item <%= currentPage === 'student-attendance' ? 'active' : '' %>">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>My Attendance</span>
+                </a>
+                <a href="/leave/apply" class="nav-item <%= currentPage === 'leave' ? 'active' : '' %>">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Apply Leave</span>
+                </a>
+            <% } %>
+            
+            <!-- Common -->
+            <div class="nav-section">
+                <div class="nav-section-title">Communication</div>
+                <a href="/announcements" class="nav-item <%= currentPage === 'announcements' ? 'active' : '' %>">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
+                <a href="/notifications" class="nav-item <%= currentPage === 'notifications' ? 'active' : '' %>">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                    <% if (unreadNotifications && unreadNotifications > 0) { %>
+                        <span class="badge"><%= unreadNotifications %></span>
+                    <% } %>
+                </a>
+            </div>
+            
+            <% if (['admin', 'principal'].includes(user.ROLE)) { %>
+                <!-- Admin -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Administration</div>
+                    <a href="/user" class="nav-item <%= currentPage === 'users' ? 'active' : '' %>">
+                        <i class="fas fa-users"></i>
+                        <span>Manage Users</span>
+                    </a>
+                    <a href="/admin/settings" class="nav-item <%= currentPage === 'settings' ? 'active' : '' %>">
+                        <i class="fas fa-cog"></i>
+                        <span>System Settings</span>
+                    </a>
+                </div>
+            <% } %>
+        </nav>
+    </div>
+</aside>
