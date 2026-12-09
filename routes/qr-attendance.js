@@ -488,26 +488,8 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         throw error;
     }
 }));
-                markedAt: attendance.MARKED_AT
-            },
-            student: {
-                name: student.NAME,
-                rollNo: student.ROLLNO,
-                attendancePercentage: student.ATTENDANCE_PERCENTAGE
-            }
-        });
-    } else {
-        // Render success page for browser
-        return res.render('attendance/scan-success', {
-            title: 'Attendance Marked',
-            user: req.user,
-            attendance: {
-                date: attendance.DATE,
-                status: attendance.STATUS,
-                lectures: attendance.LECTURES,
-                markedAt: attendance.MARKED_AT
-            },
-            student: {
+
+module.exports = router;
                 name: student.NAME,
                 rollNo: student.ROLLNO,
                 attendancePercentage: student.ATTENDANCE_PERCENTAGE
