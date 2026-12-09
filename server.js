@@ -107,6 +107,11 @@ app.use('/reports', reportRoutes);
 app.use('/user', userRoutes);
 app.use('/admin', adminRoutes);
 
+// Test console route
+app.get('/test-console', (req, res) => {
+    res.render('test-console');
+});
+
 // API rate limiting
 app.use('/api', apiLimiter);
 

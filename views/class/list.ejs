@@ -48,7 +48,7 @@
                     <div class="class-card-header">
                         <h3><%= cls.CLASSNAME %></h3>
                         <div class="class-actions">
-                            <button class="btn-icon" onclick="deleteClass('<%= cls.CLASS_ID %>')">
+                            <button class="btn-icon delete-class-btn" data-class-id="<%= cls.CLASS_ID %>">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -73,7 +73,7 @@
                     </div>
                     <div class="class-card-footer">
                         <a href="/class/<%= cls.CLASS_ID %>" class="btn btn-sm btn-primary">View Details</a>
-                        <button onclick="startQRSession('<%= cls.CLASS_ID %>')" class="btn btn-sm btn-success">
+                        <button class="btn btn-sm btn-success start-qr-btn" data-class-id="<%= cls.CLASS_ID %>">
                             <i class="fas fa-qrcode"></i> Start QR
                         </button>
                     </div>
@@ -91,47 +91,59 @@
 </main>
 <%- include('../partials/footer') %>
 <script>
-async function deleteClass(classId) {
-    if (!confirm('Are you sure? This will delete all students and attendance records.')) return;
-    try {
-        const res = await fetch(`/class/${classId}`, { method: 'DELETE' });
-        const data = await res.json();
-        if (data.success) {
-            location.reload();
-        } else {
-            alert('Error: ' + (data.message || 'Failed to delete'));
-        }
-    } catch (err) {
-        alert('Failed: ' + err.message);
-    }
-}
-
-async function startQRSession(classId) {
-    const duration = prompt('Enter session duration in minutes (default: 60):', '60');
-    if (!duration) return;
-    
-    try {
-        const response = await fetch('/qr-attendance/session/start', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                classId: parseInt(classId),
-                duration: parseInt(duration)
-            })
+// Use event delegation to handle dynamically created buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // Delete class buttons
+    document.querySelectorAll('.delete-class-btn').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+            const classId = this.getAttribute('data-class-id');
+            if (!confirm('Are you sure? This will delete all students and attendance records.')) return;
+            
+            try {
+                const res = await fetch(`/class/${classId}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to delete'));
+                }
+            } catch (err) {
+                alert('Failed: ' + err.message);
+            }
         });
-        
-        const result = await response.json();
-        
-        if (result.success) {
-            window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
-        } else {
-            alert('Error: ' + (result.message || 'Failed to start session'));
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Failed to start session: ' + error.message);
-    }
-}
+    });
+    
+    // Start QR session buttons
+    document.querySelectorAll('.start-qr-btn').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+            const classId = this.getAttribute('data-class-id');
+            const duration = prompt('Enter session duration in minutes (default: 60):', '60');
+            if (!duration) return;
+            
+            try {
+                const response = await fetch('/qr-attendance/session/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        classId: parseInt(classId),
+                        duration: parseInt(duration)
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to start session'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to start session: ' + error.message);
+            }
+        });
+    });
+});
 </script>
 </body>
 </html>

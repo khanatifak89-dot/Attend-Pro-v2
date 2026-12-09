@@ -15,10 +15,10 @@
             <p><%= classDetail.SUBJECT %> • <%= classDetail.BRANCH %> • <%= classDetail.YEAR %></p>
         </div>
         <div class="header-actions">
-            <button onclick="startRotatingQRSession()" class="btn btn-primary" title="Start QR code attendance session">
+            <button id="startQRBtn" class="btn btn-primary" title="Start QR code attendance session">
                 <i class="fas fa-qrcode"></i> Start QR Attendance
             </button>
-            <button onclick="autoMarkAbsentToday()" class="btn btn-warning" title="Mark all unmarked students as absent for today">
+            <button id="autoAbsentBtn" class="btn btn-warning" title="Mark all unmarked students as absent for today">
                 <i class="fas fa-user-slash"></i> Auto Mark Absent
             </button>
             <a href="/reports/class-summary/<%= classDetail.CLASS_ID %>" class="btn btn-info">
@@ -433,9 +433,76 @@ async function startRotatingQRSession() {
         const closeModalBtn = document.getElementById('closeModalBtn');
         const cancelBtn = document.getElementById('cancelBtn');
         const form = document.getElementById('addStudentForm');
+        const startQRBtn = document.getElementById('startQRBtn');
+        const autoAbsentBtn = document.getElementById('autoAbsentBtn');
         
         console.log('Add Student Button:', addStudentBtn);
         console.log('Modal:', modal);
+        
+        // Start QR Attendance button
+        if (startQRBtn) {
+            startQRBtn.addEventListener('click', async function() {
+                const duration = prompt('Enter session duration in minutes (default: 60):', '60');
+                if (!duration) return;
+                
+                try {
+                    const response = await fetch('/qr-attendance/session/start', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            classId: <%= classDetail.CLASS_ID %>,
+                            duration: parseInt(duration)
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to start session'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to start session: ' + error.message);
+                }
+            });
+        }
+        
+        // Auto Mark Absent button
+        if (autoAbsentBtn) {
+            autoAbsentBtn.addEventListener('click', async function() {
+                if (!confirm('This will mark all unmarked students as ABSENT for today. Continue?')) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/attendance/auto-mark-absent/<%= classDetail.CLASS_ID %>', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            date: new Date().toISOString().split('T')[0]
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert(`Successfully marked ${result.totalMarked} student(s) as absent.\n\nTotal Students: ${result.totalStudents}\nAlready Marked: ${result.alreadyMarked}\nMarked Absent: ${result.totalMarked}`);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to auto-mark absent'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to auto-mark absent: ' + error.message);
+                }
+            });
+        }
         
         if (!addStudentBtn) {
             console.error('Add Student button not found!');

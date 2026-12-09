@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Console</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        #output {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>QR Button Test Console</h1>
+    <p>Open browser console (F12) and check for errors</p>
+    
+    <div>
+        <button onclick="testFunction()" class="btn">Test 1: Simple Function</button>
+        <button onclick="testFetch()" class="btn">Test 2: Fetch API</button>
+        <button onclick="testQRSession()" class="btn">Test 3: Start QR Session</button>
+    </div>
+    
+    <div id="output">Output will appear here...</div>
+
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(message) {
+            console.log(message);
+            output.textContent += message + '\n';
+        }
+        
+        function testFunction() {
+            log('✓ Test 1 passed: Simple function works!');
+        }
+        
+        async function testFetch() {
+            log('Testing fetch API...');
+            try {
+                const response = await fetch('http://localhost:3000/');
+                log('✓ Test 2 passed: Fetch works! Status: ' + response.status);
+            } catch (error) {
+                log('✗ Test 2 failed: ' + error.message);
+            }
+        }
+        
+        async function testQRSession() {
+            log('Testing QR session start...');
+            try {
+                const response = await fetch('/qr-attendance/session/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        classId: 1,
+                        duration: 60
+                    })
+                });
+                
+                log('Response status: ' + response.status);
+                const result = await response.json();
+                log('Response: ' + JSON.stringify(result, null, 2));
+                
+                if (result.success) {
+                    log('✓ Test 3 passed: QR session started!');
+                    log('Session ID: ' + result.session.sessionId);
+                } else {
+                    log('✗ Test 3 failed: ' + result.message);
+                }
+            } catch (error) {
+                log('✗ Test 3 failed: ' + error.message);
+                console.error('Full error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
