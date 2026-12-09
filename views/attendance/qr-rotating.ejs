@@ -98,6 +98,9 @@
             margin: 24px 0;
             position: relative;
             overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .qr-code-wrapper::before {
@@ -115,6 +118,8 @@
         }
 
         #qrCodeImage {
+            display: block;
+            margin: 0 auto;
             width: 100%;
             max-width: 350px;
             height: auto;
@@ -277,6 +282,7 @@
 
         .loading {
             display: none;
+            text-align: center;
             margin: 24px 0;
         }
 
