@@ -71,10 +71,18 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
     });
     
     if (existingSession) {
-        return res.status(400).json({ 
-            success: false, 
-            message: 'An active session already exists for this class',
-            sessionId: existingSession.SESSION_ID
+        // Auto-end the old session and start new one
+        logger.warn('Active session exists, auto-ending it', {
+            oldSessionId: existingSession.SESSION_ID,
+            newStartedBy: userId
+        });
+        
+        await existingSession.endSession();
+        
+        // Log this event
+        logger.info('Old session auto-ended, starting new session', {
+            oldSessionId: existingSession.SESSION_ID,
+            classId
         });
     }
     
@@ -207,9 +215,17 @@ router.post('/session/:sessionId/end', asyncHandler(async (req, res) => {
     const { sessionId } = req.params;
     const { autoClose } = req.body;
     
+    logger.info('Session end request received', {
+        sessionId,
+        autoClose: !!autoClose,
+        hasAuth: !!req.session?.userId,
+        body: req.body
+    });
+    
     const session = await AttendanceSession.findByPk(sessionId);
     
     if (!session) {
+        logger.warn('Session not found for end request', { sessionId });
         return res.status(404).json({ 
             success: false, 
             message: 'Session not found' 
@@ -220,6 +236,7 @@ router.post('/session/:sessionId/end', asyncHandler(async (req, res) => {
     if (!autoClose) {
         // Require auth for manual close
         if (!req.session?.userId) {
+            logger.warn('Unauthorized end session attempt', { sessionId });
             return res.status(401).json({ 
                 success: false, 
                 message: 'Unauthorized' 
