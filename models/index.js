@@ -2,6 +2,7 @@ const User = require('./User');
 const Class = require('./Class');
 const Student = require('./Student');
 const Attendance = require('./Attendance');
+const AttendanceSession = require('./AttendanceSession');
 const LeaveRequest = require('./LeaveRequest');
 const Notification = require('./Notification');
 const Announcement = require('./Announcement');
@@ -34,6 +35,11 @@ Attendance.belongsTo(Class, { foreignKey: 'CLASS_ID', as: 'class' });
 Attendance.belongsTo(User, { foreignKey: 'MARKED_BY', as: 'markedBy' });
 Attendance.belongsTo(LeaveRequest, { foreignKey: 'LEAVE_REQUEST_ID', as: 'leaveRequest' });
 
+// AttendanceSession associations
+AttendanceSession.belongsTo(Class, { foreignKey: 'CLASS_ID', as: 'class' });
+AttendanceSession.belongsTo(User, { foreignKey: 'STARTED_BY', as: 'startedBy' });
+Class.hasMany(AttendanceSession, { foreignKey: 'CLASS_ID', as: 'attendanceSessions' });
+
 // LeaveRequest associations
 LeaveRequest.belongsTo(Student, { foreignKey: 'STUDENT_ID', as: 'student' });
 LeaveRequest.belongsTo(Class, { foreignKey: 'CLASS_ID', as: 'class' });
@@ -55,6 +61,7 @@ module.exports = {
     Class,
     Student,
     Attendance,
+    AttendanceSession,
     LeaveRequest,
     Notification,
     Announcement,
