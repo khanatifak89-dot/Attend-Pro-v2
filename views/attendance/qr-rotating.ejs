@@ -386,9 +386,6 @@
             <button id="endSessionBtn" class="btn btn-danger">
                 <i class="fas fa-stop-circle"></i> End Session
             </button>
-            <button id="backToClassBtn" class="btn btn-outline">
-                <i class="fas fa-arrow-left"></i> Back to Class
-            </button>
         </div>
     </div>
 
@@ -451,16 +448,10 @@
             }
         }
 
-        // Back to class
-        function backToClass() {
-            window.location.href = `/class/${classId}`;
-        }
-
         // Attach event listeners to buttons
         document.addEventListener('DOMContentLoaded', function() {
             const fullscreenBtn = document.getElementById('fullscreenBtn');
             const endSessionBtn = document.getElementById('endSessionBtn');
-            const backToClassBtn = document.getElementById('backToClassBtn');
 
             if (fullscreenBtn) {
                 fullscreenBtn.addEventListener('click', toggleFullscreen);
@@ -468,10 +459,6 @@
 
             if (endSessionBtn) {
                 endSessionBtn.addEventListener('click', endSession);
-            }
-
-            if (backToClassBtn) {
-                backToClassBtn.addEventListener('click', backToClass);
             }
         });
 
