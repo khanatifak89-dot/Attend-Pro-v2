@@ -351,6 +351,67 @@
 }
 </style>
 <script>
+// Global functions accessible to inline onclick handlers
+async function autoMarkAbsentToday() {
+    if (!confirm('This will mark all unmarked students as ABSENT for today. Continue?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/attendance/auto-mark-absent/<%= classDetail.CLASS_ID %>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                date: new Date().toISOString().split('T')[0]
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(`Successfully marked ${result.totalMarked} student(s) as absent.\n\nTotal Students: ${result.totalStudents}\nAlready Marked: ${result.alreadyMarked}\nMarked Absent: ${result.totalMarked}`);
+            location.reload();
+        } else {
+            alert('Error: ' + (result.message || 'Failed to auto-mark absent'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to auto-mark absent: ' + error.message);
+    }
+}
+
+async function startRotatingQRSession() {
+    const duration = prompt('Enter session duration in minutes (default: 60):', '60');
+    if (!duration) return;
+    
+    try {
+        const response = await fetch('/qr-attendance/session/start', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                classId: <%= classDetail.CLASS_ID %>,
+                duration: parseInt(duration)
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Redirect to QR display page
+            window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
+        } else {
+            alert('Error: ' + (result.message || 'Failed to start session'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to start session: ' + error.message);
+    }
+}
+
 (function() {
     'use strict';
     
@@ -548,68 +609,6 @@
         });
     }
 })();
-
-// Auto-mark absent function
-async function autoMarkAbsentToday() {
-    if (!confirm('This will mark all unmarked students as ABSENT for today. Continue?')) {
-        return;
-    }
-    
-    try {
-        const response = await fetch('/attendance/auto-mark-absent/<%= classDetail.CLASS_ID %>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                date: new Date().toISOString().split('T')[0]
-            })
-        });
-        
-        const result = await response.json();
-        
-        if (result.success) {
-            alert(`Successfully marked ${result.totalMarked} student(s) as absent.\n\nTotal Students: ${result.totalStudents}\nAlready Marked: ${result.alreadyMarked}\nMarked Absent: ${result.totalMarked}`);
-            location.reload();
-        } else {
-            alert('Error: ' + (result.message || 'Failed to auto-mark absent'));
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Failed to auto-mark absent: ' + error.message);
-    }
-}
-
-// Start rotating QR session
-async function startRotatingQRSession() {
-    const duration = prompt('Enter session duration in minutes (default: 60):', '60');
-    if (!duration) return;
-    
-    try {
-        const response = await fetch('/qr-attendance/session/start', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                classId: <%= classDetail.CLASS_ID %>,
-                duration: parseInt(duration)
-            })
-        });
-        
-        const result = await response.json();
-        
-        if (result.success) {
-            // Redirect to QR display page
-            window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
-        } else {
-            alert('Error: ' + (result.message || 'Failed to start session'));
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Failed to start session: ' + error.message);
-    }
-}
 </script>
 </body>
 </html>>
