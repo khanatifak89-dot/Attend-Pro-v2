@@ -380,13 +380,13 @@
         </div>
 
         <div class="action-buttons">
-            <button class="btn btn-primary" onclick="toggleFullscreen()">
+            <button id="fullscreenBtn" class="btn btn-primary">
                 <i class="fas fa-expand"></i> Fullscreen
             </button>
-            <button class="btn btn-danger" onclick="endSession()">
+            <button id="endSessionBtn" class="btn btn-danger">
                 <i class="fas fa-stop-circle"></i> End Session
             </button>
-            <button class="btn btn-outline" onclick="window.location.href='/class/<%= classDetail.CLASS_ID %>'">
+            <button id="backToClassBtn" class="btn btn-outline">
                 <i class="fas fa-arrow-left"></i> Back to Class
             </button>
         </div>
@@ -398,6 +398,7 @@
         const rotationSeconds = <%= session.QR_ROTATION_SECONDS %>;
         const scanUrl = '<%= scanUrl %>';
         const expiresAt = new Date('<%= session.EXPIRES_AT %>');
+        const classId = <%= classDetail.CLASS_ID %>;
         
         let currentToken = null;
         let countdownInterval = null;
@@ -410,6 +411,69 @@
             console.error('QRCode library failed to load!');
             document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">QR library failed to load. Please refresh the page.</p>';
         }
+
+        // Toggle fullscreen
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error('Error attempting to enable fullscreen:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // End session
+        async function endSession() {
+            if (!confirm('Are you sure you want to end this attendance session?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/qr-attendance/session/${sessionId}/end`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`Session ended successfully!\n\nTotal Scans: ${data.statistics.totalScans}\nSuccessful: ${data.statistics.successfulScans}\nFailed: ${data.statistics.failedScans}`);
+                    window.location.href = `/class/${classId}`;
+                } else {
+                    alert('Failed to end session: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error ending session:', error);
+                alert('Failed to end session. Please try again.');
+            }
+        }
+
+        // Back to class
+        function backToClass() {
+            window.location.href = `/class/${classId}`;
+        }
+
+        // Attach event listeners to buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const endSessionBtn = document.getElementById('endSessionBtn');
+            const backToClassBtn = document.getElementById('backToClassBtn');
+
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', toggleFullscreen);
+            }
+
+            if (endSessionBtn) {
+                endSessionBtn.addEventListener('click', endSession);
+            }
+
+            if (backToClassBtn) {
+                backToClassBtn.addEventListener('click', backToClass);
+            }
+        });
 
         // Generate QR code from token (use server-generated QR if available)
         async function generateQRCode(token, qrDataUrl = null) {
@@ -552,43 +616,6 @@
             document.getElementById('countdown').textContent = '0';
             
             alert('This attendance session has expired.');
-        }
-
-        // Toggle fullscreen
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-            } else {
-                document.exitFullscreen();
-            }
-        }
-
-        // End session
-        async function endSession() {
-            if (!confirm('Are you sure you want to end this attendance session?')) {
-                return;
-            }
-
-            try {
-                const response = await fetch(`/qr-attendance/session/${sessionId}/end`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    alert(`Session ended successfully!\n\nTotal Scans: ${data.statistics.totalScans}\nSuccessful: ${data.statistics.successfulScans}\nFailed: ${data.statistics.failedScans}`);
-                    window.location.href = '/class/<%= classDetail.CLASS_ID %>';
-                } else {
-                    alert('Failed to end session: ' + data.message);
-                }
-            } catch (error) {
-                console.error('Error ending session:', error);
-                alert('Failed to end session. Please try again.');
-            }
         }
 
         // Auto-end session when page is closed/navigated away
