@@ -50,14 +50,28 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
         });
     }
     
-    // Check if user is teacher/admin
+    // Check if user is teacher/admin AND owns this class
     const userId = req.user.USER_ID;
     const userRole = req.user.ROLE;
     
-    if (userRole !== 'admin' && userRole !== 'teacher' && classDoc.CREATEDBY !== userId) {
+    // Admin can start any class session
+    if (userRole === 'admin') {
+        // Admin allowed
+    }
+    // Teacher must own the class
+    else if (userRole === 'teacher') {
+        if (classDoc.CREATEDBY !== userId) {
+            return res.status(403).json({ 
+                success: false, 
+                message: 'You can only start sessions for your own classes' 
+            });
+        }
+    }
+    // Other roles not allowed
+    else {
         return res.status(403).json({ 
             success: false, 
-            message: 'You do not have permission to start attendance for this class' 
+            message: 'Only teachers and admins can start QR sessions' 
         });
     }
     
@@ -154,6 +168,24 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
         });
     }
     
+    // Check for stale session (no heartbeat for 45 seconds)
+    const lastSeen = new Date(session.LAST_SEEN_AT);
+    const now = new Date();
+    const secondsSinceLastSeen = (now - lastSeen) / 1000;
+    
+    if (secondsSinceLastSeen > 45) {
+        logger.warn('Session stale - no heartbeat', { sessionId, secondsSinceLastSeen });
+        await session.endSession();
+        return res.status(400).json({ 
+            success: false, 
+            message: 'Session expired due to inactivity' 
+        });
+    }
+    
+    // Update heartbeat
+    session.LAST_SEEN_AT = now;
+    await session.save();
+    
     // Check access (only teacher who started or admin)
     if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
         logger.warn('Access denied to token', {
@@ -209,65 +241,33 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
 
 /**
  * POST /qr-attendance/session/:sessionId/end
- * End an active session
+ * End an active session - ALWAYS requires authentication
  */
-router.post('/session/:sessionId/end', asyncHandler(async (req, res) => {
+router.post('/session/:sessionId/end', requireAuth, asyncHandler(async (req, res) => {
     const { sessionId } = req.params;
-    const { autoClose } = req.body;
-    
-    logger.info('Session end request received', {
-        sessionId,
-        autoClose: !!autoClose,
-        hasAuth: !!req.session?.userId,
-        body: req.body
-    });
     
     const session = await AttendanceSession.findByPk(sessionId);
     
     if (!session) {
-        logger.warn('Session not found for end request', { sessionId });
         return res.status(404).json({ 
             success: false, 
             message: 'Session not found' 
         });
     }
     
-    // For manual close, check authentication and access
-    if (!autoClose) {
-        // Require auth for manual close
-        if (!req.session?.userId) {
-            logger.warn('Unauthorized end session attempt', { sessionId });
-            return res.status(401).json({ 
-                success: false, 
-                message: 'Unauthorized' 
-            });
-        }
-        
-        const User = require('../models/User');
-        const user = await User.findByPk(req.session.userId);
-        
-        if (!user) {
-            return res.status(401).json({ 
-                success: false, 
-                message: 'User not found' 
-            });
-        }
-        
-        // Check access
-        if (user.ROLE !== 'admin' && session.STARTED_BY !== user.USER_ID) {
-            return res.status(403).json({ 
-                success: false, 
-                message: 'Access denied' 
-            });
-        }
+    // Check access - only owner or admin can end
+    if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
+        return res.status(403).json({ 
+            success: false, 
+            message: 'Access denied' 
+        });
     }
     
     await session.endSession();
     
     logger.info('QR attendance session ended', {
         sessionId: session.SESSION_ID,
-        endedBy: autoClose ? 'auto-close' : req.session?.userId,
-        autoClose: !!autoClose,
+        endedBy: req.user.USER_ID,
         totalScans: session.TOTAL_SCANS,
         successfulScans: session.SUCCESSFUL_SCANS
     });
@@ -334,10 +334,18 @@ router.get('/qr/:sessionId', requireAuth, asyncHandler(async (req, res) => {
 
 /**
  * POST /qr-attendance/scan
- * Scan QR code and mark attendance (student)
+ * Scan QR code and mark attendance (student only)
  */
 router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     const { sessionId, token, location } = req.body;
+    
+    // Check if user is a student
+    if (req.user.ROLE !== 'student') {
+        return res.status(403).json({ 
+            success: false, 
+            message: 'Only students can scan QR codes for attendance' 
+        });
+    }
     
     // Validate input
     if (!sessionId || !token) {
@@ -367,6 +375,21 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         });
     }
     
+    // Check if student is enrolled in this class
+    const enrollment = await Student.findOne({
+        where: {
+            CLASS_ID: session.CLASS_ID,
+            USER_ID: req.user.USER_ID
+        }
+    });
+    
+    if (!enrollment) {
+        return res.status(403).json({ 
+            success: false, 
+            message: 'You are not enrolled in this class' 
+        });
+    }
+    
     // Verify token
     const nowMs = Date.now();
     const isValidToken = verifyToken(
@@ -377,30 +400,15 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         session.DRIFT_SLICES
     );
     
-    // Update scan statistics
-    session.TOTAL_SCANS += 1;
-    
-    // Log scan attempt
-    const scanLog = {
-        timestamp: new Date(),
-        userId: req.user.USER_ID,
-        username: req.user.USERNAME,
-        token,
-        success: isValidToken,
-        ip: req.ip,
-        userAgent: req.headers['user-agent']
-    };
-    
-    session.SCAN_LOG = [...(session.SCAN_LOG || []), scanLog];
-    
     if (!isValidToken) {
-        session.FAILED_SCANS += 1;
-        await session.save();
+        // Atomic increment for failed scans
+        await session.increment('TOTAL_SCANS');
+        await session.increment('FAILED_SCANS');
         
         logger.warn('Invalid QR token scan attempt', {
             sessionId: session.SESSION_ID,
             userId: req.user.USER_ID,
-            token
+            studentId: enrollment.STUDENT_ID
         });
         
         return res.status(401).json({ 
@@ -409,37 +417,20 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         });
     }
     
-    // Find or create student record
-    let student = await Student.findOne({
-        where: {
-            CLASS_ID: session.CLASS_ID,
-            USER_ID: req.user.USER_ID
-        }
-    });
-    
-    if (!student) {
-        student = await Student.create({
-            NAME: req.user.FULLNAME,
-            ROLLNO: req.user.ROLLNO || req.user.USERNAME,
-            EMAIL: req.user.EMAIL,
-            CLASS_ID: session.CLASS_ID,
-            USER_ID: req.user.USER_ID
-        });
-    }
-    
-    // Check if already marked today
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    // Check if already marked today (IST timezone)
+    const IST_OFFSET = 5.5 * 60 * 60 * 1000; // 5:30 hours in milliseconds
+    const nowIST = new Date(Date.now() + IST_OFFSET);
+    const todayIST = new Date(nowIST.getFullYear(), nowIST.getMonth(), nowIST.getDate());
+    const tomorrowIST = new Date(todayIST);
+    tomorrowIST.setDate(tomorrowIST.getDate() + 1);
     
     const existingAttendance = await Attendance.findOne({
         where: {
-            STUDENT_ID: student.STUDENT_ID,
+            STUDENT_ID: enrollment.STUDENT_ID,
             CLASS_ID: session.CLASS_ID,
             DATE: {
-                [Op.gte]: today,
-                [Op.lt]: tomorrow
+                [Op.gte]: todayIST,
+                [Op.lt]: tomorrowIST
             }
         }
     });
@@ -456,47 +447,47 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     }
     
     // Mark attendance
-    const attendance = await Attendance.create({
-        STUDENT_ID: student.STUDENT_ID,
-        CLASS_ID: session.CLASS_ID,
-        DATE: today,
-        STATUS: 'present',
-        LECTURES: session.class.getClassDuration(),
-        MARKED_BY: req.user.USER_ID,
-        MARKING_METHOD: 'qr',
-        LOCATION: location || null,
-        DEVICE_INFO: {
-            userAgent: req.headers['user-agent'],
-            ip: req.ip,
-            timestamp: new Date()
-        }
-    });
-    
-    // Update session statistics
-    session.SUCCESSFUL_SCANS += 1;
-    await session.save();
-    
-    // Update student stats
-    await student.updateAttendanceStats();
-    
-    logger.info('Attendance marked via rotating QR', {
-        sessionId: session.SESSION_ID,
-        studentId: student.STUDENT_ID,
-        classId: session.CLASS_ID,
-        attendanceId: attendance.ATTENDANCE_ID
-    });
-    
-    // Check if request is from web browser (render page) or API (return JSON)
-    const isApiRequest = req.headers['accept']?.includes('application/json') || req.query.format === 'json';
-    
-    if (isApiRequest) {
-        return res.json({
+    try {
+        const attendance = await Attendance.create({
+            STUDENT_ID: enrollment.STUDENT_ID,
+            CLASS_ID: session.CLASS_ID,
+            DATE: todayIST,
+            STATUS: 'present',
+            MARKED_BY: req.user.USER_ID,
+            MARKED_AT: new Date(),
+            METHOD: 'qr-rotating'
+        });
+        
+        // Atomic increment for successful scan
+        await session.increment('TOTAL_SCANS');
+        await session.increment('SUCCESSFUL_SCANS');
+        
+        logger.info('QR attendance marked successfully', {
+            sessionId: session.SESSION_ID,
+            studentId: enrollment.STUDENT_ID,
+            classId: session.CLASS_ID
+        });
+        
+        res.json({
             success: true,
-            message: 'Attendance marked successfully!',
+            message: 'Attendance marked successfully',
             attendance: {
-                date: attendance.DATE,
                 status: attendance.STATUS,
-                lectures: attendance.LECTURES,
+                date: attendance.DATE,
+                markedAt: attendance.MARKED_AT
+            }
+        });
+    } catch (error) {
+        // Handle unique constraint violation (double-tap)
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Attendance already marked for today' 
+            });
+        }
+        throw error;
+    }
+}));
                 markedAt: attendance.MARKED_AT
             },
             student: {

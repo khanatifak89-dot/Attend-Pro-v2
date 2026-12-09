@@ -145,6 +145,13 @@ AttendanceSession.init({
         type: DataTypes.JSON,
         defaultValue: [],
         comment: 'Log of all scan attempts for security audit'
+    },
+    
+    // Heartbeat tracking
+    LAST_SEEN_AT: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW,
+        comment: 'Last heartbeat from teacher page'
     }
 }, {
     sequelize,

@@ -605,40 +605,13 @@
             alert('This attendance session has expired.');
         }
 
-        // Auto-end session when page is closed/navigated away
-        window.addEventListener('beforeunload', function(e) {
-            // Send beacon to end session (more reliable than fetch on page unload)
-            const url = `/qr-attendance/session/${sessionId}/end`;
-            const data = JSON.stringify({ autoClose: true });
-            
-            // Try navigator.sendBeacon first (best for page unload)
-            if (navigator.sendBeacon) {
-                const blob = new Blob([data], { type: 'application/json' });
-                navigator.sendBeacon(url, blob);
-            } else {
-                // Fallback: synchronous XHR (not recommended but works)
-                try {
-                    const xhr = new XMLHttpRequest();
-                    xhr.open('POST', url, false); // synchronous
-                    xhr.setRequestHeader('Content-Type', 'application/json');
-                    xhr.send(data);
-                } catch (error) {
-                    console.error('Failed to end session on page close:', error);
-                }
-            }
-        });
-
-        // Also handle visibility change (when tab is hidden/closed)
-        document.addEventListener('visibilitychange', function() {
-            if (document.hidden) {
-                // Page is hidden, session will auto-end after timeout
-                console.log('QR page hidden - session will auto-expire');
-            }
-        });
+        // Note: Session will auto-expire after 45 seconds of no heartbeat
+        // No need for beforeunload - heartbeat system handles it
 
         // Initialize
         async function init() {
             console.log('Initializing rotating QR code system...');
+            console.log('Session will auto-expire if page is closed for 45+ seconds');
             
             // Fetch first token immediately
             await fetchNewToken();
@@ -649,7 +622,7 @@
             // Start expires timer
             updateExpiresTimer();
             
-            // Refresh token every N seconds
+            // Refresh token every N seconds (this also acts as heartbeat)
             refreshInterval = setInterval(fetchNewToken, rotationSeconds * 1000);
             
             console.log('QR code will refresh every', rotationSeconds, 'seconds');
