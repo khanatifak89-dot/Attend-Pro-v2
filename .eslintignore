@@ -1,0 +1,4 @@
+views/**/*.ejs
+*.ejs
+public/**/*.js
+node_modules/
