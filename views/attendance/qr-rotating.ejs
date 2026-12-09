@@ -399,8 +399,29 @@
         let expiresInterval = null;
         let countdown = rotationSeconds;
 
-        // Generate QR code from token
-        async function generateQRCode(token) {
+        // Check if QRCode library loaded
+        if (typeof QRCode === 'undefined') {
+            console.error('QRCode library failed to load!');
+            document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">QR library failed to load. Please refresh the page.</p>';
+        }
+
+        // Generate QR code from token (use server-generated QR if available)
+        async function generateQRCode(token, qrDataUrl = null) {
+            // If server already generated QR, use it
+            if (qrDataUrl) {
+                document.getElementById('qrCodeImage').src = qrDataUrl;
+                document.getElementById('loadingSpinner').classList.remove('active');
+                console.log('Using server-generated QR code');
+                return;
+            }
+
+            // Fallback to client-side generation
+            if (typeof QRCode === 'undefined') {
+                console.error('QRCode is not defined and no server QR provided');
+                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Unable to generate QR code</p>';
+                return;
+            }
+
             const qrData = JSON.stringify({
                 sessionId: sessionId,
                 token: token,
@@ -420,8 +441,10 @@
 
                 document.getElementById('qrCodeImage').src = qrCodeDataUrl;
                 document.getElementById('loadingSpinner').classList.remove('active');
+                console.log('QR code generated successfully');
             } catch (error) {
                 console.error('Error generating QR code:', error);
+                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Error generating QR: ' + error.message + '</p>';
             }
         }
 
@@ -453,7 +476,8 @@
 
                 if (data.success) {
                     currentToken = data.token;
-                    await generateQRCode(data.token);
+                    // Use server-generated QR code if available
+                    await generateQRCode(data.token, data.qrCodeDataUrl);
                     console.log('New token generated:', data.token.substring(0, 8) + '...');
                 } else {
                     console.error('Failed to fetch token:', data.message);

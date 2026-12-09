@@ -164,11 +164,34 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
     const slice = sliceIndex(nowMs);
     const token = makeToken(session.SECRET, session.CLASS_ID, slice);
     
+    // Generate QR code on server
+    const qrData = JSON.stringify({
+        sessionId: session.SESSION_ID,
+        token: token,
+        timestamp: nowMs
+    });
+    
+    let qrCodeDataUrl = null;
+    try {
+        qrCodeDataUrl = await QRCode.toDataURL(qrData, {
+            errorCorrectionLevel: 'M',
+            width: 350,
+            margin: 2,
+            color: {
+                dark: '#000000',
+                light: '#FFFFFF'
+            }
+        });
+    } catch (error) {
+        logger.error('Error generating QR code on server:', error);
+    }
+    
     logger.info('Token generated successfully', { sessionId, slice });
     
     res.json({
         success: true,
         token,
+        qrCodeDataUrl,
         slice,
         timestamp: nowMs,
         expiresAt: session.EXPIRES_AT,
