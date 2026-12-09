@@ -490,12 +490,3 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
 }));
 
 module.exports = router;
-                name: student.NAME,
-                rollNo: student.ROLLNO,
-                attendancePercentage: student.ATTENDANCE_PERCENTAGE
-            }
-        });
-    }
-}));
-
-module.exports = router;
