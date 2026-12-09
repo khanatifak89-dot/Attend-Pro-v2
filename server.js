@@ -112,6 +112,13 @@ app.get('/test-console', (req, res) => {
     res.render('test-console');
 });
 
+// QR test simple route
+app.get('/qr-test-simple', (req, res) => {
+    res.render('qr-test-simple', {
+        user: req.session?.user || null
+    });
+});
+
 // API rate limiting
 app.use('/api', apiLimiter);
 
