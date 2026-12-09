@@ -203,8 +203,9 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
  * POST /qr-attendance/session/:sessionId/end
  * End an active session
  */
-router.post('/session/:sessionId/end', requireAuth, asyncHandler(async (req, res) => {
+router.post('/session/:sessionId/end', asyncHandler(async (req, res) => {
     const { sessionId } = req.params;
+    const { autoClose } = req.body;
     
     const session = await AttendanceSession.findByPk(sessionId);
     
@@ -215,19 +216,41 @@ router.post('/session/:sessionId/end', requireAuth, asyncHandler(async (req, res
         });
     }
     
-    // Check access
-    if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
-        return res.status(403).json({ 
-            success: false, 
-            message: 'Access denied' 
-        });
+    // For manual close, check authentication and access
+    if (!autoClose) {
+        // Require auth for manual close
+        if (!req.session?.userId) {
+            return res.status(401).json({ 
+                success: false, 
+                message: 'Unauthorized' 
+            });
+        }
+        
+        const User = require('../models/User');
+        const user = await User.findByPk(req.session.userId);
+        
+        if (!user) {
+            return res.status(401).json({ 
+                success: false, 
+                message: 'User not found' 
+            });
+        }
+        
+        // Check access
+        if (user.ROLE !== 'admin' && session.STARTED_BY !== user.USER_ID) {
+            return res.status(403).json({ 
+                success: false, 
+                message: 'Access denied' 
+            });
+        }
     }
     
     await session.endSession();
     
     logger.info('QR attendance session ended', {
         sessionId: session.SESSION_ID,
-        endedBy: req.user.USER_ID,
+        endedBy: autoClose ? 'auto-close' : req.session?.userId,
+        autoClose: !!autoClose,
         totalScans: session.TOTAL_SCANS,
         successfulScans: session.SUCCESSFUL_SCANS
     });
