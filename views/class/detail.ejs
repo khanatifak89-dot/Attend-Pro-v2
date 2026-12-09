@@ -15,14 +15,17 @@
             <p><%= classDetail.SUBJECT %> • <%= classDetail.BRANCH %> • <%= classDetail.YEAR %></p>
         </div>
         <div class="header-actions">
+            <button onclick="startRotatingQRSession()" class="btn btn-success" title="Start rotating QR code session (secure)" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; font-weight: 600;">
+                <i class="fas fa-sync"></i> Start Rotating QR
+            </button>
+            <a href="/attendance/qr/<%= classDetail.CLASS_ID %>" class="btn btn-secondary" title="Old static QR code (less secure)">
+                <i class="fas fa-qrcode"></i> Static QR
+            </a>
             <button onclick="autoMarkAbsentToday()" class="btn btn-warning" title="Mark all unmarked students as absent for today">
                 <i class="fas fa-user-slash"></i> Auto Mark Absent
             </button>
             <a href="/reports/class-summary/<%= classDetail.CLASS_ID %>" class="btn btn-info">
                 <i class="fas fa-file-alt"></i> Reports
-            </a>
-            <a href="/attendance/qr/<%= classDetail.CLASS_ID %>" class="btn btn-primary">
-                <i class="fas fa-qrcode"></i> Show QR Code
             </a>
             <a href="/analytics/class/<%= classDetail.CLASS_ID %>" class="btn btn-secondary">
                 <i class="fas fa-chart-line"></i> Analytics
@@ -579,6 +582,37 @@ async function autoMarkAbsentToday() {
         alert('Failed to auto-mark absent: ' + error.message);
     }
 }
+
+// Start rotating QR session
+async function startRotatingQRSession() {
+    const duration = prompt('Enter session duration in minutes (default: 60):', '60');
+    if (!duration) return;
+    
+    try {
+        const response = await fetch('/qr-attendance/session/start', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                classId: <%= classDetail.CLASS_ID %>,
+                duration: parseInt(duration)
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Redirect to QR display page
+            window.location.href = `/qr-attendance/qr/${result.session.sessionId}`;
+        } else {
+            alert('Error: ' + (result.message || 'Failed to start session'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to start session: ' + error.message);
+    }
+}
 </script>
 </body>
-</html>
+</html>>
