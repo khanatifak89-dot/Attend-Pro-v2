@@ -1,6 +1,6 @@
 # AttendPro v2 - Rotating QR Code Attendance System
 
-A secure, production-ready attendance management system with rotating QR codes that change every 10 seconds to prevent screenshot sharing and proxy attendance.
+A QR-based attendance system with rotating, time-limited tokens, built to explore anti-proxy attendance. Status: pilot-stage, see Known Limitations.
 
 ## 🔐 Security Architecture
 

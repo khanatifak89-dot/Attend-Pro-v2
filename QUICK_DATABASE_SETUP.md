@@ -11,7 +11,7 @@
 1. Run the installer
 2. Choose **"Developer Default"** setup type
 3. Click **Next** through the installation
-4. When asked for root password, set it to something simple like: `root123`
+4. When asked for root password, set a strong password (save it securely)
 5. Remember this password! You'll need it later
 6. Keep clicking **Next** and **Execute** until installation completes
 7. Click **Finish**
@@ -29,7 +29,7 @@ You should see something like: `mysql Ver 8.0.x`
 ```bash
 mysql -u root -p
 ```
-3. Enter your password (e.g., `root123`)
+3. Enter your MySQL root password
 4. Create the database:
 ```sql
 CREATE DATABASE attendpro;
@@ -73,8 +73,8 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=attendpro
 DB_USER=root
-DB_PASSWORD=root123
-SESSION_SECRET=my-secret-key-12345
+DB_PASSWORD=<your-strong-password>
+SESSION_SECRET=<generate with: openssl rand -hex 32>
 ```
 
 ### Step 7: Install Dependencies & Run

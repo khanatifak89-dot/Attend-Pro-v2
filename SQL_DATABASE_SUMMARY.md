@@ -337,4 +337,4 @@ You now have:
 **Version:** 2.0.0  
 **Database:** SQL (MySQL/PostgreSQL/SQL Server)  
 **Tool:** DBeaver  
-**Status:** Production Ready
+**Status:** Pilot-stage, see Known Limitations section

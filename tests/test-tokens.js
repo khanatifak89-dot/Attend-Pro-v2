@@ -28,7 +28,7 @@ console.log(`✅ Different slice for Time2 & Time3: ${sliceIndex(testTime2) !== 
 console.log('\n🔑 Test 2: makeToken() - Token Generation');
 console.log('-'.repeat(60));
 
-const secret = 'test-secret-key-12345';
+const secret = 'test-secret-for-unit-tests-only';
 const sessionId = 'session-abc-123';
 const slice = sliceIndex(Date.now());
 

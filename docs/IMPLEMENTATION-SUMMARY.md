@@ -352,7 +352,7 @@ node utils/reset-password.js username newpassword
 
 ## ✨ Final Notes
 
-The rotating QR code attendance system is **fully functional and production-ready**. All major bugs have been fixed, testing is complete, and the code has been pushed to GitHub.
+The rotating QR code attendance system has core functionality working. Major bugs have been fixed in code, but server testing remains pending. See Known Limitations in SECURITY-FIXES.md.
 
 **Key Achievements:**
 - Secure, non-reusable QR codes (HMAC-SHA256)

@@ -148,4 +148,4 @@ console.log('   ✅ Test 3: 3 slices old token - INVALID (rejected)');
 console.log('   ✅ Test 4: Wrong sessionId token - INVALID (rejected)');
 console.log('   ✅ Test 5: Wrong secret token - INVALID (rejected)');
 console.log('\n🔐 Security: Validated - Secret stays server-side only');
-console.log('\n✅ tokens.js is production-ready!\n');
+console.log('\n✅ Token generation and verification working!\n');

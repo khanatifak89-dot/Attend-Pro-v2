@@ -10,9 +10,9 @@ const BASE_URL = 'http://localhost:3000';
 const TEST_CLASS_ID = 1;
 
 // Test credentials
-const TEACHER_CREDS = { email: 'tech1', password: 'teacher123' };
-const STUDENT_CREDS = { email: 'stud1@test.com', password: 'student123' };
-const TEACHER2_CREDS = { email: 'tech2', password: 'teacher123' };
+const TEACHER_CREDS = { username: 'tech1', password: 'teacher123' };
+const STUDENT_CREDS = { username: 'stud1@test.com', password: 'student123' };
+const TEACHER2_CREDS = { username: 'tech2', password: 'teacher123' };
 
 let teacherCookie = '';
 let studentCookie = '';

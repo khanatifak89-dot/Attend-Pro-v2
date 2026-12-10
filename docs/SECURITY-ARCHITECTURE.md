@@ -2,7 +2,7 @@
 
 **Version:** 2.0  
 **Last Updated:** 2025-01-15  
-**Status:** ✅ Production Ready
+**Status:** ⚠️ Pilot-stage (see Known Limitations section below)
 
 ---
 
