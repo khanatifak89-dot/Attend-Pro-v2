@@ -13,6 +13,7 @@ const express = require('express');
 const router = express.Router();
 const { Op } = require('sequelize');
 const QRCode = require('qrcode');
+const rateLimit = require('express-rate-limit');
 const { requireAuth, hasClassManagementAccess } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { sliceIndex, makeToken, verifyToken } = require('../utils/tokens');
@@ -22,6 +23,27 @@ const Student = require('../models/Student');
 const Class = require('../models/Class');
 const ScanLog = require('../models/ScanLog');
 const logger = require('../utils/logger');
+
+// ==========================================
+// RATE LIMITERS
+// ==========================================
+
+/**
+ * Scan Rate Limiter
+ * Prevents abuse of scan endpoint (10 requests per minute per user)
+ * Uses userId (not IP) to avoid blocking entire campus on shared WiFi
+ */
+const scanLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 10, // 10 requests per minute
+    keyGenerator: (req) => `scan:u:${req.session?.userId || req.ip}`,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { 
+        success: false, 
+        message: 'Too many scan attempts. Please wait a minute.' 
+    }
+});
 
 // ==========================================
 // TEACHER ROUTES
@@ -318,7 +340,7 @@ router.get('/qr/:sessionId', requireAuth, asyncHandler(async (req, res) => {
  * POST /qr-attendance/scan
  * Scan QR code and mark attendance (student only)
  */
-router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
+router.post('/scan', requireAuth, scanLimiter, asyncHandler(async (req, res) => {
     const { sessionId, token, location } = req.body;
     
     // Check if user is a student
