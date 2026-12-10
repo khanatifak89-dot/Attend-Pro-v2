@@ -1,328 +1,252 @@
-# AttendPro Enhanced - Attendance Management System
+# AttendPro v2 - Rotating QR Code Attendance System
 
-A comprehensive attendance management system with QR code scanning, analytics, reports, and smart features.
+A secure, production-ready attendance management system with rotating QR codes that change every 10 seconds to prevent screenshot sharing and proxy attendance.
+
+## 🔐 Security Architecture
+
+### Rotating QR Tokens
+- **HMAC-SHA256** signed tokens
+- **10-second rotation** prevents QR screenshot reuse
+- **±1 drift tolerance** (20-second validity window)
+- **Server-side generation** prevents client tampering
+- **Heartbeat-based sessions** auto-expire after 45 seconds of inactivity
+
+### Access Control
+- **Role-based permissions**: Only class owner/HOD/admin can start sessions
+- **Enrollment verification**: Only enrolled students can mark attendance
+- **Rate limiting**: 10 scans per minute per user (prevents spam)
+- **Atomic operations**: Race-condition-safe counter updates
+
+### Known Limitations
+- ⚠️ **No geolocation**: Vulnerable to relay attacks within 20-second window
+- ⚠️ **No device binding**: Students can use multiple devices
+- ⚠️ **No offline support**: Requires network connectivity
+- See [docs/SECURITY-FIXES.md](docs/SECURITY-FIXES.md) for complete threat model
 
 ## 🚀 Quick Start
 
-### Option 1: Demo Mode (No Database Required)
-Test the application immediately without database setup:
+### Prerequisites
+- Node.js 14+
+- MySQL 5.7+ / PostgreSQL 12+ / MariaDB 10.3+
+- DBeaver or similar SQL client (for setup)
 
+### Installation
+
+1. **Clone & Install**
 ```bash
-cd new-version
-npm install
-npm run demo
-```
-
-Visit `http://localhost:3000` and login with:
-- **Admin**: admin / admin123
-- **Teacher**: teacher1 / teacher123
-- **Student**: student1 / student123
-
-### Option 2: Production Mode (With Database)
-
-1. **Install Dependencies**
-```bash
+git clone <repository-url>
+cd AttendPro-v2
 npm install
 ```
 
-2. **Setup Database**
-   - See [INSTALL.md](./INSTALL.md) for detailed installation steps
-   - See [DBEAVER_SETUP_GUIDE.md](./DBEAVER_SETUP_GUIDE.md) for database setup
-
-3. **Configure Environment**
+2. **Configure Environment**
 ```bash
 cp .env.example .env
-# Edit .env with your database credentials
 ```
 
-4. **Start Application**
-```bash
-npm start
-```
-
----
-
-## 📚 Documentation
-
-| Document | Description |
-|----------|-------------|
-| [INSTALL.md](./INSTALL.md) | Complete installation guide |
-| [DBEAVER_SETUP_GUIDE.md](./DBEAVER_SETUP_GUIDE.md) | Database setup with DBeaver |
-| [ENV_CONFIGURATION.md](./ENV_CONFIGURATION.md) | Environment configuration reference |
-| [SQL_DATABASE_SUMMARY.md](./SQL_DATABASE_SUMMARY.md) | Database schema overview |
-
----
-
-## ✨ Features
-
-### Core Features
-- 🔐 User authentication with role-based access (Admin, Teacher, Student, HOD, Principal)
-- 📱 QR code-based attendance marking
-- 📊 Real-time analytics and dashboards
-- 📈 Attendance reports and defaulter tracking
-- 📢 Announcements system
-- 📝 Leave request management
-- 🔔 Notification system
-- 📄 PDF and Excel export
-- 🔍 Advanced search and filtering
-- 📧 Email notifications (infrastructure ready)
-- 🔒 Security features (rate limiting, session management)
-
-### User Roles
-- **Admin/Principal**: Full system access
-- **HOD**: Department-level management
-- **Teacher**: Class and attendance management
-- **Student**: View attendance and submit leave requests
-
----
-
-## 🛠️ Technology Stack
-
-### Backend
-- Node.js + Express.js
-- Sequelize ORM
-- MySQL / PostgreSQL / MariaDB / MSSQL
-- Session management with SQL store
-
-### Frontend
-- EJS templates
-- Vanilla JavaScript
-- CSS3
-- Chart.js for analytics
-
-### Features
-- QR Code generation
-- PDF generation (PDFKit)
-- Excel export (ExcelJS)
-- Email service (Nodemailer)
-- Logging (Winston)
-- Security (Helmet, Rate limiting)
-
----
-
-## 📦 Project Structure
-
-```
-new-version/
-├── config/           # Database and session configuration
-├── database/         # SQL schema and sample data
-├── middleware/       # Authentication, validation, security
-├── models/           # Sequelize models (8 models)
-├── routes/           # Express routes (10 route files)
-├── views/            # EJS templates
-├── public/           # Static files (CSS, JS)
-├── utils/            # Utilities (logger, email, PDF, Excel)
-├── server.js         # Main server file
-├── demo-server.js    # Demo mode server
-└── package.json      # Dependencies
-```
-
----
-
-## 🔧 Configuration
-
-### Minimum Required Settings (.env)
-
+Edit `.env` with your settings:
 ```env
-# Database
-DB_TYPE=mysql          # or postgres, mssql, mariadb
+# Generate strong secrets!
+# SESSION_SECRET: openssl rand -hex 32
+# DB_PASSWORD: Use strong password, not "root123"
+
+DB_TYPE=mysql
 DB_HOST=localhost
-DB_PORT=3306          # or 5432 for postgres
 DB_NAME=attendpro
-DB_USER=root
-DB_PASSWORD=your_password
+DB_USER=your_user
+DB_PASSWORD=CHANGE_ME
 
-# Session
-SESSION_SECRET=your-secret-key-change-in-production
-
-# Server
-PORT=3000
-BASE_URL=http://localhost:3000
+SESSION_SECRET=CHANGE_ME_GENERATE_WITH_OPENSSL
 ```
 
-See [ENV_CONFIGURATION.md](./ENV_CONFIGURATION.md) for all configuration options.
+**⚠️ SECURITY WARNING**: Never use example passwords (`root123`, `my-secret-key`) in production!
 
----
+3. **Setup Database**
+```bash
+# Run schema
+mysql -u root -p attendpro < database/schema.sql
 
-## 🗄️ Database Support
+# Run migrations
+node utils/add-heartbeat-column.js
+node utils/create-scan-logs-table.js
+```
 
-The application supports multiple SQL databases:
-- ✅ MySQL 5.7+
-- ✅ PostgreSQL 12+
-- ✅ MariaDB 10.3+
-- ✅ Microsoft SQL Server 2017+
+4. **Start Server**
+```bash
+node server.js
+```
 
-Just change `DB_TYPE` in `.env` file.
+Visit `http://localhost:3000`
 
----
+## 📖 How It Works
+
+### For Teachers
+
+1. **Start Session**: Click "Start QR Attendance" on class detail page
+2. **Display QR**: Rotating QR code updates every 10 seconds
+3. **Monitor**: See real-time scan counts (total/successful/failed)
+4. **End Session**: Click "End Session" or close browser (auto-expires in 45s)
+
+### For Students
+
+1. **Scan QR**: Use mobile camera to scan displayed QR code
+2. **Automatic Verification**:
+   - Token validated (20-second window)
+   - Enrollment checked
+   - Duplicate detection
+   - Rate limiting applied
+3. **Instant Feedback**: Success/error message shown
+
+### Token Flow
+
+```
+Teacher Device                Server                    Student Device
+     |                          |                             |
+     |-- Start Session -------->|                             |
+     |<-- Session ID, Secret ---|                             |
+     |                          |                             |
+     |-- Poll /token (10s) ---->|                             |
+     |<-- QR Code + Token ------|                             |
+     |   (updates heartbeat)    |                             |
+     |                          |                             |
+     |                          |<-- Scan QR (token) ---------|
+     |                          |    - Verify HMAC            |
+     |                          |    - Check enrollment       |
+     |                          |    - Mark attendance        |
+     |                          |--- Success/Error ---------->|
+```
+
+## 🗄️ Database Schema
+
+**Core Tables:**
+- `attendance_sessions` - Active QR sessions with secrets
+- `scan_logs` - Audit trail of all scan attempts
+- `attendance` - Marked attendance records
+- `students` - Enrollment roster
+- `users` - Authentication
+
+**Key Fields:**
+- `LAST_SEEN_AT` - Heartbeat timestamp (45s timeout)
+- `MARKING_METHOD` - Tracks QR vs manual attendance
+- `LECTURES` - Supports multi-hour classes
+
+See [SQL_DATABASE_SUMMARY.md](SQL_DATABASE_SUMMARY.md) for complete schema.
 
 ## 🧪 Testing
 
-### Demo Mode
+### Timezone Test (Bug A Fixed)
 ```bash
-npm run demo
+node utils/test-timezone.js
+# Verifies 7 PM IST stays on same day
 ```
 
-### Development Mode
+### Security Checks
 ```bash
-npm run dev
+# 1. Teacher ownership
+curl -X POST http://localhost:3000/qr-attendance/session/start \
+  -H "Cookie: teacher2_session" \
+  -d '{"classId": 1}'
+# Expected: 403 Forbidden
+
+# 2. Unenrolled student scan
+curl -X POST http://localhost:3000/qr-attendance/scan \
+  -H "Cookie: student_session" \
+  -d '{"sessionId": 1, "token": "..."}'
+# Expected: 403 "not enrolled"
+
+# 3. Duplicate scan
+# Scan twice with same student → 400 "already marked" (not 500)
+
+# 4. Rate limit
+# 11 scans in <1 minute → 429 "Too many requests"
 ```
 
-### Production Mode
-```bash
-npm start
+## 📂 Project Structure
+
+```
+AttendPro-v2/
+├── server.js              # Entry point (sets TZ=Asia/Kolkata)
+├── routes/
+│   └── qr-attendance.js   # QR session endpoints
+├── models/
+│   ├── AttendanceSession.js  # Session model with isActive()
+│   └── ScanLog.js            # Scan audit trail
+├── utils/
+│   ├── tokens.js          # HMAC-SHA256 token generation
+│   └── add-heartbeat-column.js  # Migration
+├── docs/                  # Documentation
+│   ├── SECURITY-FIXES.md  # Security audit + fixes
+│   └── ROTATING-QR-GUIDE.md   # User guide
+└── database/
+    └── schema.sql         # Database schema
 ```
 
----
+## 🔧 Configuration
 
-## 🔒 Security Features
+### Environment Variables
 
-- Password hashing with bcrypt
-- Session management with SQL store
-- Rate limiting on authentication endpoints
-- Input sanitization
-- Security headers (Helmet)
-- Account lockout after failed attempts
-- Role-based access control
-- Audit logging
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `DB_TYPE` | Database type | `mysql`, `postgres` |
+| `SESSION_SECRET` | Session signing key | Generate with `openssl rand -hex 32` |
+| `PORT` | Server port | `3000` |
+| `NODE_ENV` | Environment | `production`, `development` |
 
----
+### Timezone
 
-## 📊 Database Schema
+Application hardcoded to **IST (Asia/Kolkata)**:
+- `process.env.TZ` set in `server.js` (first line)
+- Sequelize `timezone: '+05:30'` in `config/database.js`
+- Attendance day boundaries follow IST (not UTC)
 
-The system uses 11 tables:
-- users
-- classes
-- students
-- attendance
-- leave_requests
-- notifications
-- announcements
-- audit_logs
-- sessions (auto-created)
+## 🐛 Known Issues & Workarounds
 
-See [SQL_DATABASE_SUMMARY.md](./SQL_DATABASE_SUMMARY.md) for complete schema details.
+### Issue: Session stays active after browser crash
+**Workaround**: Heartbeat timeout auto-expires in 45 seconds
 
----
+### Issue: Multiple students on same WiFi IP
+**Solution**: Rate limiting uses `userId`, not IP
 
-## 🚀 Deployment
+### Issue: Student scans before midnight, attendance goes to wrong day
+**Fixed**: Now uses IST timezone (see [commit 9c23ab2](https://github.com/...))
 
-### Prerequisites
-- Node.js 14+
-- MySQL 5.7+ or PostgreSQL 12+
-- DBeaver or similar SQL client (for setup)
+## 📚 Documentation
 
-### Deployment Steps
-1. Setup database server
-2. Run SQL schema (`database/schema.sql`)
-3. Configure environment variables (`.env`)
-4. Install dependencies (`npm install`)
-5. Start server (`npm start`)
+- [INSTALL.md](INSTALL.md) - Detailed installation guide
+- [docs/SECURITY-FIXES.md](docs/SECURITY-FIXES.md) - Security audit report
+- [docs/ROTATING-QR-GUIDE.md](docs/ROTATING-QR-GUIDE.md) - User manual
+- [DBEAVER_SETUP_GUIDE.md](DBEAVER_SETUP_GUIDE.md) - Database GUI setup
+- [ENV_CONFIGURATION.md](ENV_CONFIGURATION.md) - All config options
 
-### Production Considerations
-- Set `NODE_ENV=production`
-- Use strong `SESSION_SECRET`
-- Enable HTTPS
-- Setup database backups
-- Configure proper logging
-- Use process manager (PM2, systemd)
+## 🤝 Contributing
 
----
+This is an educational project demonstrating secure QR-based attendance.
 
-## 📝 API Endpoints
+**Key Commits:**
+- `9481d02` - Atomic counters + scan_logs table
+- `8132cbd` - Rate limiting per user
+- `9c23ab2` - Timezone double-shift fix
+- `eecd59e` - Authorization before heartbeat
+- `31ffae7` - MARKING_METHOD field fix
 
-### Authentication
-- `GET /` - Landing page
-- `GET /login` - Login page
-- `POST /login` - Login user
-- `GET /register` - Registration page
-- `POST /register` - Register user
-- `GET /logout` - Logout user
+## ⚖️ License
 
-### Dashboard
-- `GET /dashboard` - Main dashboard
+MIT License - See LICENSE file
 
-### Classes
-- `GET /class` - List classes
-- `GET /class/create` - Create class form
-- `POST /class/create` - Create class
-- `GET /class/:id` - View class details
-- `DELETE /class/:id` - Delete class
+## 🙏 Acknowledgments
 
-### Students
-- `GET /student/portal` - Student portal
-- `POST /student/add/:classId` - Add student
-- `DELETE /student/:studentId` - Delete student
-
-### Attendance
-- `GET /attendance/qr/:classId` - Generate QR code
-- `GET /attendance/mark/:classId` - Mark attendance page
-- `POST /attendance/mark/:classId` - Mark attendance
-- `POST /attendance/bulk/:classId` - Bulk mark attendance
-
-### Reports
-- `GET /reports` - Reports dashboard
-- `GET /reports/defaulters` - Defaulters list
-- `GET /reports/class/:id` - Class report
-
-### Leave Requests
-- `POST /leave/apply` - Apply for leave
-- `GET /leave/requests/:classId` - View leave requests
-- `POST /leave/review/:leaveId` - Approve/reject leave
-
-### Notifications
-- `GET /notifications` - List notifications
-- `POST /notifications/:id/read` - Mark as read
-- `POST /notifications/mark-all-read` - Mark all as read
-
-### Announcements
-- `GET /announcements` - List announcements
-- `GET /announcements/create` - Create announcement form
-- `POST /announcements/create` - Create announcement
-- `GET /announcements/:id` - View announcement
+Built with:
+- Express.js, Sequelize, QRCode.js
+- HMAC-SHA256 for token signing
+- MySQL for data persistence
 
 ---
 
-## 🆘 Troubleshooting
-
-### Database Connection Failed
-- Check `.env` configuration
-- Ensure database server is running
-- Verify credentials and database exists
-
-### Routes Returning Errors
-- Check server logs for details
-- Verify database tables exist
-- Ensure sample data is loaded (if needed)
-
-### Session Issues
-- Clear browser cookies
-- Check `SESSION_SECRET` is set
-- Verify sessions table exists
-
----
-
-## 📄 License
-
-MIT License
-
----
-
-## 🎯 Version
-
-**Version**: 2.0.0  
-**Status**: Production Ready  
-**Database**: SQL (MySQL, PostgreSQL, MariaDB, MSSQL)
-
----
-
-## 📞 Support
-
-For installation help, see:
-- [INSTALL.md](./INSTALL.md) - Installation guide
-- [DBEAVER_SETUP_GUIDE.md](./DBEAVER_SETUP_GUIDE.md) - Database setup
-- [ENV_CONFIGURATION.md](./ENV_CONFIGURATION.md) - Configuration guide
-
----
-
-**Ready to use!** Start with demo mode or follow the installation guide.
+**Production Checklist:**
+- [ ] Change all passwords in `.env`
+- [ ] Generate `SESSION_SECRET` with `openssl rand -hex 32`
+- [ ] Enable HTTPS
+- [ ] Set `NODE_ENV=production`
+- [ ] Configure firewall
+- [ ] Setup database backups
+- [ ] Review [docs/SECURITY-FIXES.md](docs/SECURITY-FIXES.md) limitations

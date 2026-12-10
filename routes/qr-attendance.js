@@ -491,8 +491,17 @@ router.post('/scan', requireAuth, scanLimiter, asyncHandler(async (req, res) => 
             LECTURES: session.class.getClassDuration ? session.class.getClassDuration() : 1
         });
         
-        // Update student attendance percentage
-        await student.updateAttendanceStats();
+        // Update student attendance percentage (non-blocking)
+        // If this fails, we still want to return success since attendance was marked
+        try {
+            await student.updateAttendanceStats();
+        } catch (statsError) {
+            logger.error('Failed to update attendance stats', {
+                studentId: student.STUDENT_ID,
+                error: statsError.message
+            });
+            // Don't throw - attendance is already marked successfully
+        }
         
         // Atomic increment for successful scan
         await AttendanceSession.increment(
