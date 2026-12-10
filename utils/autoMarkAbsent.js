@@ -19,7 +19,7 @@ async function autoMarkAbsent(date = null) {
         
         // Get all active classes
         const classes = await Class.findAll({
-            where: { IS_ACTIVE: true }
+            where: { ISACTIVE: true }
         });
         
         let totalMarked = 0;
@@ -29,7 +29,7 @@ async function autoMarkAbsent(date = null) {
             const students = await Student.findAll({
                 where: { 
                     CLASS_ID: classDoc.CLASS_ID,
-                    IS_ACTIVE: true
+                    ISACTIVE: true
                 }
             });
             
@@ -115,7 +115,7 @@ async function autoMarkAbsentForClass(classId, date = null) {
         const students = await Student.findAll({
             where: { 
                 CLASS_ID: classId,
-                IS_ACTIVE: true
+                ISACTIVE: true
             }
         });
         
