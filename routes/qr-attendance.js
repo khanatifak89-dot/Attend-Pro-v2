@@ -130,15 +130,6 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
 router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, res) => {
     const { sessionId } = req.params;
     
-    // Debug logging
-    logger.info('Token request received', {
-        sessionId,
-        userId: req.user?.USER_ID,
-        userRole: req.user?.ROLE,
-        hasSession: !!req.session,
-        cookies: Object.keys(req.cookies || {})
-    });
-    
     // Find session
     const session = await AttendanceSession.findByPk(sessionId);
     
@@ -217,7 +208,7 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
         logger.error('Error generating QR code on server:', error);
     }
     
-    logger.info('Token generated successfully', { sessionId, slice });
+    logger.debug('Token generated', { sessionId, slice });
     
     res.json({
         success: true,
