@@ -487,8 +487,12 @@ router.post('/scan', requireAuth, scanLimiter, asyncHandler(async (req, res) => 
             STATUS: 'present',
             MARKED_BY: req.user.USER_ID,
             MARKED_AT: new Date(),
-            METHOD: 'qr-rotating'
+            MARKING_METHOD: 'qr',
+            LECTURES: session.class.getClassDuration ? session.class.getClassDuration() : 1
         });
+        
+        // Update student attendance percentage
+        await student.updateAttendanceStats();
         
         // Atomic increment for successful scan
         await AttendanceSession.increment(
