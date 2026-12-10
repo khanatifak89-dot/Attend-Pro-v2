@@ -50,28 +50,18 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
         });
     }
     
-    // Check if user is teacher/admin AND owns this class
+    // Check permissions (same policy as hasClassManagementAccess)
     const userId = req.user.USER_ID;
     const userRole = req.user.ROLE;
     
-    // Admin can start any class session
-    if (userRole === 'admin') {
-        // Admin allowed
-    }
-    // Teacher must own the class
-    else if (userRole === 'teacher') {
-        if (classDoc.CREATEDBY !== userId) {
-            return res.status(403).json({ 
-                success: false, 
-                message: 'You can only start sessions for your own classes' 
-            });
-        }
-    }
-    // Other roles not allowed
-    else {
+    const isAdmin = ['admin', 'principal'].includes(userRole);
+    const isOwnerTeacher = userRole === 'teacher' && classDoc.CREATEDBY === userId;
+    const isHodOfBranch = userRole === 'hod' && req.user.DEPARTMENT === classDoc.BRANCH;
+    
+    if (!isAdmin && !isOwnerTeacher && !isHodOfBranch) {
         return res.status(403).json({ 
             success: false, 
-            message: 'Only teachers and admins can start QR sessions' 
+            message: 'You do not have permission to start attendance for this class' 
         });
     }
     
@@ -100,8 +90,8 @@ router.post('/session/start', requireAuth, asyncHandler(async (req, res) => {
         });
     }
     
-    // Create new session
-    const sessionDuration = duration || 60; // Default 60 minutes
+    // Create new session with clamped duration (5-180 minutes)
+    const sessionDuration = Math.min(Math.max(parseInt(duration) || 60, 5), 180);
     const expiresAt = new Date(Date.now() + sessionDuration * 60 * 1000);
     
     const session = await AttendanceSession.create({
