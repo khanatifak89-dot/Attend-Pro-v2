@@ -333,7 +333,7 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     if (req.user.ROLE !== 'student') {
         return res.status(403).json({ 
             success: false, 
-            message: 'Only students can scan QR codes for attendance' 
+            message: 'Only students can mark attendance' 
         });
     }
     
@@ -366,14 +366,15 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     }
     
     // Check if student is enrolled in this class
-    const enrollment = await Student.findOne({
+    const student = await Student.findOne({
         where: {
             CLASS_ID: session.CLASS_ID,
-            USER_ID: req.user.USER_ID
+            USER_ID: req.user.USER_ID,
+            ISACTIVE: true
         }
     });
     
-    if (!enrollment) {
+    if (!student) {
         return res.status(403).json({ 
             success: false, 
             message: 'You are not enrolled in this class' 
@@ -398,7 +399,7 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         logger.warn('Invalid QR token scan attempt', {
             sessionId: session.SESSION_ID,
             userId: req.user.USER_ID,
-            studentId: enrollment.STUDENT_ID
+            studentId: student.STUDENT_ID
         });
         
         return res.status(401).json({ 
@@ -416,7 +417,7 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     
     const existingAttendance = await Attendance.findOne({
         where: {
-            STUDENT_ID: enrollment.STUDENT_ID,
+            STUDENT_ID: student.STUDENT_ID,
             CLASS_ID: session.CLASS_ID,
             DATE: {
                 [Op.gte]: todayIST,
@@ -439,7 +440,7 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     // Mark attendance
     try {
         const attendance = await Attendance.create({
-            STUDENT_ID: enrollment.STUDENT_ID,
+            STUDENT_ID: student.STUDENT_ID,
             CLASS_ID: session.CLASS_ID,
             DATE: todayIST,
             STATUS: 'present',
@@ -454,7 +455,7 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         
         logger.info('QR attendance marked successfully', {
             sessionId: session.SESSION_ID,
-            studentId: enrollment.STUDENT_ID,
+            studentId: student.STUDENT_ID,
             classId: session.CLASS_ID
         });
         
