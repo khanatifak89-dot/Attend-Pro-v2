@@ -20,6 +20,7 @@ const AttendanceSession = require('../models/AttendanceSession');
 const Attendance = require('../models/Attendance');
 const Student = require('../models/Student');
 const Class = require('../models/Class');
+const ScanLog = require('../models/ScanLog');
 const logger = require('../utils/logger');
 
 // ==========================================
@@ -393,8 +394,19 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     
     if (!isValidToken) {
         // Atomic increment for failed scans
-        await session.increment('TOTAL_SCANS');
-        await session.increment('FAILED_SCANS');
+        await AttendanceSession.increment(
+            { TOTAL_SCANS: 1, FAILED_SCANS: 1 },
+            { where: { SESSION_ID: session.SESSION_ID } }
+        );
+        
+        // Log failed scan
+        await ScanLog.create({
+            SESSION_ID: session.SESSION_ID,
+            USER_ID: req.user.USER_ID,
+            SUCCESS: false,
+            REASON: 'invalid_token',
+            IP_ADDRESS: req.ip || req.connection.remoteAddress
+        });
         
         logger.warn('Invalid QR token scan attempt', {
             sessionId: session.SESSION_ID,
@@ -427,6 +439,21 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
     });
     
     if (existingAttendance) {
+        // Atomic increment for failed scan
+        await AttendanceSession.increment(
+            { TOTAL_SCANS: 1, FAILED_SCANS: 1 },
+            { where: { SESSION_ID: session.SESSION_ID } }
+        );
+        
+        // Log failed scan
+        await ScanLog.create({
+            SESSION_ID: session.SESSION_ID,
+            USER_ID: req.user.USER_ID,
+            SUCCESS: false,
+            REASON: 'already_marked',
+            IP_ADDRESS: req.ip || req.connection.remoteAddress
+        });
+        
         return res.status(400).json({ 
             success: false, 
             message: 'Attendance already marked for today',
@@ -450,8 +477,19 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
         });
         
         // Atomic increment for successful scan
-        await session.increment('TOTAL_SCANS');
-        await session.increment('SUCCESSFUL_SCANS');
+        await AttendanceSession.increment(
+            { TOTAL_SCANS: 1, SUCCESSFUL_SCANS: 1 },
+            { where: { SESSION_ID: session.SESSION_ID } }
+        );
+        
+        // Log successful scan
+        await ScanLog.create({
+            SESSION_ID: session.SESSION_ID,
+            USER_ID: req.user.USER_ID,
+            SUCCESS: true,
+            REASON: null,
+            IP_ADDRESS: req.ip || req.connection.remoteAddress
+        });
         
         logger.info('QR attendance marked successfully', {
             sessionId: session.SESSION_ID,
@@ -469,8 +507,23 @@ router.post('/scan', requireAuth, asyncHandler(async (req, res) => {
             }
         });
     } catch (error) {
-        // Handle unique constraint violation (double-tap)
+        // Handle unique constraint violation (double-tap race condition)
         if (error.name === 'SequelizeUniqueConstraintError') {
+            // Atomic increment for failed scan
+            await AttendanceSession.increment(
+                { TOTAL_SCANS: 1, FAILED_SCANS: 1 },
+                { where: { SESSION_ID: session.SESSION_ID } }
+            );
+            
+            // Log failed scan
+            await ScanLog.create({
+                SESSION_ID: session.SESSION_ID,
+                USER_ID: req.user.USER_ID,
+                SUCCESS: false,
+                REASON: 'duplicate_entry',
+                IP_ADDRESS: req.ip || req.connection.remoteAddress
+            });
+            
             return res.status(400).json({ 
                 success: false, 
                 message: 'Attendance already marked for today' 
