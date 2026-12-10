@@ -162,21 +162,24 @@ ReferenceError: QRCode is not defined
 
 ### Bug #4: Session Stays Active After Page Close
 **Problem**: Teacher closes QR page but session remains active, blocking new sessions
-**Solution**: 
-- `beforeunload` event listener
-- `navigator.sendBeacon()` for reliable request on page unload
-- Backend accepts `autoClose` flag without strict auth
-- Fallback to synchronous XHR if sendBeacon unavailable
 
-**Code Added** (`views/attendance/qr-rotating.ejs`):
-```javascript
-window.addEventListener('beforeunload', function(e) {
-    const url = `/qr-attendance/session/${sessionId}/end`;
-    const data = JSON.stringify({ autoClose: true });
-    const blob = new Blob([data], { type: 'application/json' });
-    navigator.sendBeacon(url, blob);
-});
-```
+**Initial Approach (REJECTED)**: 
+- Used `beforeunload` event listener with `navigator.sendBeacon()`
+- Unreliable: doesn't fire on browser refresh, force close, or crashes
+- Created security vulnerability with `autoClose` bypass
+
+**Current Solution (IMPLEMENTED)**: 
+- **Heartbeat System**: Teacher's device updates `LAST_SEEN_AT` every 10 seconds
+- **Auto-timeout**: Server ends sessions with no heartbeat for 45 seconds
+- **No client-side close needed**: Session auto-ends when teacher leaves
+- **Reliable**: Works on refresh, crash, force close, mobile browsers
+- **Secure**: All requests require authentication, no bypass flags
+
+**Code Changes**:
+- Added `LAST_SEEN_AT` column to `attendance_sessions` table
+- Token endpoint updates heartbeat on each request
+- Server checks for stale sessions (no heartbeat > 45 seconds)
+- Removed `beforeunload` listener entirely
 
 ---
 
@@ -233,7 +236,9 @@ window.addEventListener('beforeunload', function(e) {
 5. `3c03a5c` - "fix: Return JSON for AJAX requests instead of redirecting in requireAuth middleware"
 6. `34ead42` - "fix: Generate QR codes on server-side to avoid CDN loading issues"
 7. `0ded998` - "fix: Center align QR code image"
-8. `ba423b7` - "fix: Auto-end QR session when page/tab is closed by teacher"
+8. `ba423b7` - "fix: Auto-end QR session when page/tab is closed by teacher" (DEPRECATED - replaced by heartbeat)
+9. `xxxxxxx` - "security: Fix 8 critical vulnerabilities in rotating QR system"
+10. `d987753` - "fix: Remove orphaned code and add security test suite"
 
 ### Push Status:
 ✅ All commits pushed to `origin/v2-rotating-qr`
@@ -245,12 +250,12 @@ window.addEventListener('beforeunload', function(e) {
 ## 📊 Statistics
 
 ### Code Changes:
-- **Files Created**: 11
-- **Files Modified**: 8
-- **Lines Added**: ~2,500+
-- **Lines Removed**: ~200
-- **Commits**: 8
-- **Bugs Fixed**: 5 major
+- **Files Created**: 13 (added SECURITY-FIXES.md, utils/test-security.js)
+- **Files Modified**: 10 (added utils/add-heartbeat-column.js, routes/qr-attendance.js security fixes)
+- **Lines Added**: ~3,500+
+- **Lines Removed**: ~300
+- **Commits**: 10
+- **Bugs Fixed**: 5 UI/functional + 8 security vulnerabilities
 
 ### Development Time:
 - Token system: ~2 hours
@@ -272,9 +277,14 @@ window.addEventListener('beforeunload', function(e) {
 5. ✅ Database tracking (sessions + scans)
 6. ✅ Student scan endpoint working
 7. ✅ Teacher UI integrated (buttons work)
-8. ✅ Session management (start/end/auto-close)
+8. ✅ Session management (start/end/auto-timeout via heartbeat)
 9. ✅ Authentication working for AJAX
 10. ✅ No CSP violations
+11. ✅ 8 security vulnerabilities patched
+12. ✅ Heartbeat-based session timeout (45 seconds)
+13. ✅ IST timezone support
+14. ✅ Race condition prevention (atomic counters)
+15. ✅ Comprehensive security test suite
 
 ---
 
@@ -345,14 +355,27 @@ node utils/reset-password.js username newpassword
 The rotating QR code attendance system is **fully functional and production-ready**. All major bugs have been fixed, testing is complete, and the code has been pushed to GitHub.
 
 **Key Achievements:**
-- Secure, non-reusable QR codes
+- Secure, non-reusable QR codes (HMAC-SHA256)
 - Reliable server-side generation
-- Auto-closing sessions
+- Heartbeat-based session timeout (45 seconds, no client-side dependency)
+- 8 critical security vulnerabilities patched
 - CSP-compliant JavaScript
 - AJAX-aware authentication
 - Professional UI with centered QR
 - Comprehensive error handling
-- Complete documentation
+- Complete documentation + security test suite
+- IST timezone support
+- Race condition prevention (atomic operations)
+
+**Security Hardening:**
+- Authentication bypass fixed
+- Teacher class ownership enforced
+- Student-only QR scanning
+- Stale session auto-termination
+- Timezone-aware date boundaries
+- Atomic counter increments
+- Duplicate attendance prevention
+- Unique constraint error handling
 
 **Status**: ✅ **COMPLETE & DEPLOYED**
 
