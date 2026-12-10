@@ -1,3 +1,6 @@
+// Set timezone to IST (India Standard Time)
+process.env.TZ = 'Asia/Kolkata';
+
 require('dotenv').config();
 const express = require('express');
 const path = require('path');

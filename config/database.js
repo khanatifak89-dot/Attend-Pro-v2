@@ -21,8 +21,8 @@ const dbConfig = {
     // Logging
     logging: process.env.NODE_ENV === 'development' ? (msg) => logger.debug(msg) : false,
     
-    // Timezone
-    timezone: '+00:00',
+    // Timezone - IST (India Standard Time)
+    timezone: '+05:30',
     
     // Define options
     define: {
