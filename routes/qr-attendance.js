@@ -172,6 +172,20 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
         });
     }
     
+    // Check access FIRST (before any side effects like heartbeat update)
+    // Authorization must come before state changes
+    if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
+        logger.warn('Access denied to token', {
+            sessionId,
+            userId: req.user.USER_ID,
+            startedBy: session.STARTED_BY
+        });
+        return res.status(403).json({ 
+            success: false, 
+            message: 'Access denied' 
+        });
+    }
+    
     // Check for stale session (no heartbeat for 45 seconds)
     const lastSeen = new Date(session.LAST_SEEN_AT);
     const now = new Date();
@@ -186,22 +200,9 @@ router.get('/session/:sessionId/token', requireAuth, asyncHandler(async (req, re
         });
     }
     
-    // Update heartbeat
+    // Update heartbeat (only after authorization passed)
     session.LAST_SEEN_AT = now;
-    await session.save();
-    
-    // Check access (only teacher who started or admin)
-    if (req.user.ROLE !== 'admin' && session.STARTED_BY !== req.user.USER_ID) {
-        logger.warn('Access denied to token', {
-            sessionId,
-            userId: req.user.USER_ID,
-            startedBy: session.STARTED_BY
-        });
-        return res.status(403).json({ 
-            success: false, 
-            message: 'Access denied' 
-        });
-    }
+    await session.save({ fields: ['LAST_SEEN_AT'] });
     
     // Generate current token
     const nowMs = Date.now();

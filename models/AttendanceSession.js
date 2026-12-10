@@ -12,9 +12,19 @@ const crypto = require('crypto');
 class AttendanceSession extends Model {
     /**
      * Check if session is still active
+     * Includes heartbeat check (stale if no heartbeat for 45 seconds)
      */
     isActive() {
-        return this.IS_ACTIVE && new Date() < this.EXPIRES_AT;
+        if (!this.IS_ACTIVE || new Date() >= this.EXPIRES_AT) {
+            return false;
+        }
+        
+        // Check heartbeat staleness
+        const lastSeen = new Date(this.LAST_SEEN_AT);
+        const now = new Date();
+        const secondsSinceLastSeen = (now - lastSeen) / 1000;
+        
+        return secondsSinceLastSeen <= 45;
     }
     
     /**
