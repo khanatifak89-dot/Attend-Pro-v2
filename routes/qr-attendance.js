@@ -434,9 +434,9 @@ router.post('/scan', requireAuth, scanLimiter, asyncHandler(async (req, res) => 
     }
     
     // Check if already marked today (IST timezone)
-    const IST_OFFSET = 5.5 * 60 * 60 * 1000; // 5:30 hours in milliseconds
-    const nowIST = new Date(Date.now() + IST_OFFSET);
-    const todayIST = new Date(nowIST.getFullYear(), nowIST.getMonth(), nowIST.getDate());
+    // Note: process.env.TZ is already set to 'Asia/Kolkata' in server.js
+    const todayIST = new Date();
+    todayIST.setHours(0, 0, 0, 0);
     const tomorrowIST = new Date(todayIST);
     tomorrowIST.setDate(tomorrowIST.getDate() + 1);
     
