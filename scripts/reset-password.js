@@ -11,8 +11,8 @@
 
 require('dotenv').config();
 const bcrypt = require('bcrypt');
-const { sequelize } = require('./config/database');
-const User = require('./models/User');
+const { sequelize } = require('../config/database');
+const User = require('../models/User');
 
 // Get command line arguments
 const args = process.argv.slice(2);

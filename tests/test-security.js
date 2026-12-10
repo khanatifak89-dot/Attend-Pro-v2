@@ -4,13 +4,13 @@
  */
 
 const axios = require('axios');
-const { sliceIndex, makeToken } = require('./tokens');
+const { sliceIndex, makeToken } = require('../utils/tokens');
 
 const BASE_URL = 'http://localhost:3000';
-const TEST_CLASS_ID = 1;
+let TEST_CLASS_ID = null; // Will be set after login by fetching tech1's class
 
 // Test credentials
-const TEACHER_CREDS = { username: 'tech1', password: 'teacher123' };
+const TEACHER_CREDS = { username: 'Test1', password: '123456' };
 const STUDENT_CREDS = { username: 'stud1@test.com', password: 'student123' };
 const TEACHER2_CREDS = { username: 'tech2', password: 'teacher123' };
 
@@ -22,8 +22,8 @@ let teacher2Cookie = '';
  * Login helper
  */
 async function login(credentials) {
-    const response = await axios.post(`${BASE_URL}/auth/login`, credentials, {
-        headers: { 'Content-Type': 'application/json' },
+    const response = await axios.post(`${BASE_URL}/login`, credentials, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         maxRedirects: 0,
         validateStatus: null
     });
@@ -413,6 +413,28 @@ async function runAllTests() {
     }
     
     console.log('✓ Login successful');
+    
+    // Fetch tech1's class ID
+    console.log('📚 Fetching test class ID...');
+    try {
+        const dashboardResponse = await axios.get(`${BASE_URL}/dashboard`, {
+            headers: { 'Cookie': teacherCookie },
+            validateStatus: null
+        });
+        
+        // Parse HTML to find class ID (simple regex)
+        const match = dashboardResponse.data.match(/\/class\/(\d+)/);
+        if (match) {
+            TEST_CLASS_ID = parseInt(match[1]);
+            console.log(`✓ Using class ID: ${TEST_CLASS_ID}`);
+        } else {
+            console.log('⚠ Could not find class ID, using default: 1');
+            TEST_CLASS_ID = 1;
+        }
+    } catch (error) {
+        console.log('⚠ Could not fetch class ID, using default: 1');
+        TEST_CLASS_ID = 1;
+    }
     
     // Run tests
     const results = [];

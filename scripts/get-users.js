@@ -4,8 +4,8 @@
  */
 
 require('dotenv').config();
-const { sequelize } = require('./config/database');
-const User = require('./models/User');
+const { sequelize } = require('../config/database');
+const User = require('../models/User');
 
 (async () => {
     try {

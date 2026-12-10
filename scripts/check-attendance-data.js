@@ -1,8 +1,8 @@
 require('dotenv').config();
-const { sequelize } = require('./config/database');
-const Attendance = require('./models/Attendance');
-const Class = require('./models/Class');
-const Student = require('./models/Student');
+const { sequelize } = require('../config/database');
+const Attendance = require('../models/Attendance');
+const Class = require('../models/Class');
+const Student = require('../models/Student');
 const { Op } = require('sequelize');
 
 async function checkAttendanceData() {

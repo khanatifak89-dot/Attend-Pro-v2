@@ -11,7 +11,7 @@
  * - If student gets secret, they can forge tokens!
  */
 
-const { sliceIndex, makeToken, verifyToken } = require('./utils/tokens');
+const { sliceIndex, makeToken, verifyToken } = require('../utils/tokens');
 const assert = require('assert');
 
 console.log('🧪 Running 5 Required Token Tests\n');
@@ -135,7 +135,7 @@ console.log('   🛡️ Security:');
 console.log('      • Student NEVER sees secret');
 console.log('      • Student CANNOT forge tokens without secret');
 console.log('      • Token expires in ~20 seconds (drift ±1)');
-console.log('      • Screenshot protection built-in');
+console.log('      • Screenshot: limited (~20-30s relay window exists)');
 
 // Summary
 console.log('\n' + '='.repeat(70));

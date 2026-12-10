@@ -1,6 +1,6 @@
 require('dotenv').config();
-const { sequelize } = require('./config/database');
-const models = require('./models');
+const { sequelize } = require('../config/database');
+const models = require('../models');
 
 async function syncDatabase() {
     try {

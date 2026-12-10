@@ -4,7 +4,7 @@
  * Run: node test-tokens.js
  */
 
-const { SLICE_SECONDS, sliceIndex, makeToken, verifyToken } = require('./utils/tokens');
+const { SLICE_SECONDS, sliceIndex, makeToken, verifyToken } = require('../utils/tokens');
 
 console.log('🧪 Testing tokens.js - Rotating Token System\n');
 console.log('=' .repeat(60));

@@ -197,8 +197,8 @@ if (crypto.timingSafeEqual(tokenBuffer, validBuffer)) { ... }
 
 ### **3. Time-Based Rotation**
 - Token changes every 10 seconds
-- Screenshot becomes invalid quickly
-- WhatsApp forwarding useless after 20s
+- Screenshot: limited protection (~20-30s relay window exists)
+- WhatsApp forwarding: limited window, but possible within ~20-30s
 
 ### **4. Session Isolation**
 - Each class has unique sessionId
@@ -216,12 +216,13 @@ if (crypto.timingSafeEqual(tokenBuffer, validBuffer)) { ... }
 ## 🚨 Attack Scenarios & Mitigations
 
 ### **Attack 1: Student Takes Screenshot**
-**Scenario:** Student screenshots QR and uses it later
+**Scenario:** Student screenshots QR and uses it later (or shares within 20-30s)
 
 **Mitigation:**
-- Token expires in 20 seconds (drift window)
+- Token expires in ~20 seconds (drift window)
 - Server checks timestamp
 - Old tokens rejected
+- **Limitation:** Quick relay within 20-30s window is still possible
 
 **Result:** ❌ Attack fails
 
@@ -232,10 +233,10 @@ if (crypto.timingSafeEqual(tokenBuffer, validBuffer)) { ... }
 
 **Mitigation:**
 - Token rotates every 10 seconds
-- By the time friend receives, token expired
+- **Limitation:** If friend receives within 20-30s, token still valid
 - Geofencing (optional): Check student location
 
-**Result:** ❌ Attack fails
+**Result:** ⚠️ Attack possible within ~20-30s window, then fails
 
 ---
 
@@ -287,13 +288,13 @@ if (crypto.timingSafeEqual(tokenBuffer, validBuffer)) { ... }
 | Feature | Static QR (v1) | Rotating QR (v2) |
 |---------|----------------|------------------|
 | **Token Type** | Fixed URL | Time-based HMAC |
-| **Valid Duration** | Forever | 20 seconds |
-| **Screenshot Protection** | ❌ No | ✅ Yes |
-| **WhatsApp Share** | ❌ Vulnerable | ✅ Protected |
+| **Valid Duration** | Forever | ~20 seconds |
+| **Screenshot Protection** | ❌ No | ⚠️ Limited (~20-30s window) |
+| **WhatsApp Share** | ❌ Vulnerable | ⚠️ Limited (~20-30s window) |
 | **Forgery Risk** | ⚠️ Moderate | ✅ Very Low |
 | **Secret Required** | ❌ No | ✅ Yes (server-side) |
 | **Implementation** | Simple | Complex |
-| **Security Level** | ⭐⭐ | ⭐⭐⭐⭐⭐ |
+| **Security Level** | ⭐⭐ | ⭐⭐⭐⭐ |
 
 ---
 

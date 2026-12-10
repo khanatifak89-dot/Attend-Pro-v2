@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { sequelize } = require('./config/database');
+const { sequelize } = require('../config/database');
 
 async function checkSessions() {
     try {
