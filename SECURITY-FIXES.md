@@ -347,18 +347,61 @@ node utils/test-security.js
 
 Before deploying to production:
 
-- [x] All security fixes applied
-- [x] Database migration run (`add-heartbeat-column.js`)
+- [x] 8 security vulnerabilities patched
+- [x] Database migration run (`add-heartbeat-column.js`, `create-scan-logs-table.js`)
 - [x] Server-side QR generation tested
 - [x] Heartbeat system verified
 - [x] IST timezone calculations tested
-- [ ] Security tests passed (run `test-security.js`)
+- [ ] Security tests passed (run `test-security.js`) - requires server running
 - [ ] Remove debug logs from production code
-- [ ] Add rate limiting middleware
+- [ ] Add rate limiting middleware - DONE
 - [ ] Configure HTTPS/SSL certificates
 - [ ] Set secure session cookies (httpOnly, secure, sameSite)
 - [ ] Configure CORS whitelist
 - [ ] Set up monitoring and alerting
+
+---
+
+## Known Limitations & Future Work
+
+**What This Implementation Does NOT Cover:**
+
+1. **Relay Attack Prevention**: 
+   - Current system uses time-based tokens
+   - A sophisticated attacker could relay QR within 20-second window
+   - Mitigation: Geolocation verification (not implemented)
+
+2. **Device Binding**:
+   - No device fingerprinting or registration
+   - Student could use multiple devices
+   - Mitigation: Track device IDs (future enhancement)
+
+3. **Student Scanner Interface**:
+   - No dedicated student-facing QR scanner page
+   - Students would scan via mobile camera app
+   - JSON API responses ready for future mobile app
+
+4. **Offline Support**:
+   - Requires constant network connectivity
+   - No queue-based offline scanning
+   - Mitigation: Service worker + sync API (future)
+
+5. **Advanced Analytics**:
+   - Basic counters only (total/successful/failed scans)
+   - No time-series analysis or pattern detection
+   - Scan logs table ready for future analytics
+
+6. **Multi-Class Sessions**:
+   - One session per class at a time
+   - Teacher teaching multiple sections must end/restart
+   - Design limitation in current schema
+
+**Security Trade-offs Made:**
+
+- Heartbeat timeout (45s) balances UX vs security
+- 10-second rotation vs 5-second (chose UX over max security)
+- Rate limit (10/min) allows legitimate retries
+- IST hardcoded (not configurable per institution)
 
 ---
 

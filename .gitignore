@@ -1,6 +1,5 @@
 node_modules/
 .env
-.env.expample
 *.log
 logs/
 uploads/
@@ -10,3 +9,4 @@ temp/
 *.swo
 .vscode/
 .idea/
+utils/test-*.js
