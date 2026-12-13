@@ -10,10 +10,14 @@ const logger = require('./logger');
  */
 async function autoMarkAbsent(date = null) {
     try {
+        // Get current date in local timezone (IST)
         const targetDate = date ? new Date(date) : new Date();
-        targetDate.setHours(0, 0, 0, 0);
         
-        const dateString = targetDate.toISOString().split('T')[0];
+        // Format as YYYY-MM-DD in local timezone
+        const year = targetDate.getFullYear();
+        const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+        const day = String(targetDate.getDate()).padStart(2, '0');
+        const dateString = `${year}-${month}-${day}`;
         
         logger.info('Auto-mark absent started', { date: dateString });
         
@@ -101,10 +105,14 @@ async function autoMarkAbsent(date = null) {
  */
 async function autoMarkAbsentForClass(classId, date = null) {
     try {
+        // Get current date in local timezone (IST)
         const targetDate = date ? new Date(date) : new Date();
-        targetDate.setHours(0, 0, 0, 0);
         
-        const dateString = targetDate.toISOString().split('T')[0];
+        // Format as YYYY-MM-DD in local timezone
+        const year = targetDate.getFullYear();
+        const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+        const day = String(targetDate.getDate()).padStart(2, '0');
+        const dateString = `${year}-${month}-${day}`;
         
         const classDoc = await Class.findByPk(classId);
         if (!classDoc) {
