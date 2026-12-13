@@ -422,9 +422,7 @@
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                            date: new Date().toISOString().split('T')[0]
-                        })
+                        body: JSON.stringify({})  // Don't send date, let server use current IST date
                     });
                     
                     const result = await response.json();
