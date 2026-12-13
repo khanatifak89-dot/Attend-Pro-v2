@@ -97,11 +97,8 @@
 
 ## Test Credentials
 
-### Working Credentials:
-- **Teacher:** Test1 / 123456 (owns Class ID 3 - IT)
-- **Teacher 2:** tech2 / teacher123
-- **Student:** stud1@test.com / student123 (enrolled in Class 3)
-- **Admin:** admin / admin123
+For security reasons, test credentials are stored in environment variables.
+See `.env.example` for required test user setup.
 
 ---
 

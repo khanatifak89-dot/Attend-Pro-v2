@@ -14,9 +14,16 @@ async function syncDatabase() {
         
         // Create admin user
         const User = models.User;
+        const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'ChangeMe123!';
+        
+        if (!process.env.ADMIN_DEFAULT_PASSWORD) {
+            console.warn('⚠️  WARNING: ADMIN_DEFAULT_PASSWORD not set in .env, using temporary password');
+            console.warn('⚠️  Please set a secure password immediately!');
+        }
+        
         await User.create({
             USERNAME: 'admin',
-            PASSWORD: 'admin123',
+            PASSWORD: adminPassword,
             FULLNAME: 'System Administrator',
             EMAIL: 'admin@attendpro.com',
             ROLE: 'admin',

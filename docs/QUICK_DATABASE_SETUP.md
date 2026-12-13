@@ -105,9 +105,9 @@ npm run demo
 Then visit: http://localhost:3000
 
 **Demo Login:**
-- Admin: admin / admin123
-- Teacher: teacher1 / teacher123
-- Student: student1 / student123
+- Admin: admin / `<set a strong password>`
+- Teacher: Configure via admin panel
+- Student: Configure via registration
 
 ---
 

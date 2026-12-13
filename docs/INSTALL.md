@@ -21,9 +21,9 @@ npm run demo
 Visit http://localhost:3000
 
 **Demo Credentials:**
-- Admin: `admin` / `admin123`
-- Teacher: `teacher1` / `teacher123`
-- Student: `student1` / `student123`
+- Admin: `admin` / `<set a strong password>`
+- Teacher: Configure via admin panel
+- Student: Configure via registration
 
 #### Option B: Production Mode (With Database)
 Continue to Step 3 below.

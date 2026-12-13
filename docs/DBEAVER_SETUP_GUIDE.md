@@ -283,11 +283,12 @@ ORDER BY a.date DESC;
 ### Create Admin User
 
 ```sql
--- Password: admin123 (bcrypt hash)
+-- Password: Set a strong password (bcrypt hash)
+-- Generate hash using: node -e "console.log(require('bcrypt').hashSync('your-password', 10))"
 INSERT INTO users (username, password, full_name, email, role, department, is_active)
 VALUES (
     'admin',
-    '$2b$10$rKvVPZqGvVZqGvVZqGvVZuK5YqGvVZqGvVZqGvVZqGvVZqGvVZqGv',
+    '<bcrypt-hash-of-your-password>',
     'System Administrator',
     'admin@attendpro.com',
     'admin',

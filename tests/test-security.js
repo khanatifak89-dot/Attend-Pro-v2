@@ -9,10 +9,19 @@ const { sliceIndex, makeToken } = require('../utils/tokens');
 const BASE_URL = 'http://localhost:3000';
 let TEST_CLASS_ID = null; // Will be set after login by fetching tech1's class
 
-// Test credentials
-const TEACHER_CREDS = { username: 'Test1', password: '123456' };
-const STUDENT_CREDS = { username: 'stud1@test.com', password: 'student123' };
-const TEACHER2_CREDS = { username: 'tech2', password: 'teacher123' };
+// Test credentials from environment variables
+const TEACHER_CREDS = { 
+    username: process.env.TEST_TEACHER_USERNAME || 'Test1', 
+    password: process.env.TEST_TEACHER_PASSWORD || 'TestPassword123' 
+};
+const STUDENT_CREDS = { 
+    username: process.env.TEST_STUDENT_USERNAME || 'stud1@test.com', 
+    password: process.env.TEST_STUDENT_PASSWORD || 'TestPassword123' 
+};
+const TEACHER2_CREDS = { 
+    username: process.env.TEST_TEACHER2_USERNAME || 'tech2', 
+    password: process.env.TEST_TEACHER2_PASSWORD || 'TestPassword123' 
+};
 
 let teacherCookie = '';
 let studentCookie = '';

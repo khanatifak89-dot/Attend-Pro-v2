@@ -152,7 +152,7 @@ SELECT * FROM students;
 
 After importing schema:
 - **Username:** admin
-- **Password:** admin123
+- **Password:** `<set via ADMIN_DEFAULT_PASSWORD env variable>`
 
 ⚠️ Change this password immediately!
 

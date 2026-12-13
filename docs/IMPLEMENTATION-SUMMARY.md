@@ -292,11 +292,10 @@ ReferenceError: QRCode is not defined
 
 ### Admin:
 - Username: `admin`
-- Password: `admin123`
+- Password: Configure via environment variable `ADMIN_DEFAULT_PASSWORD`
 
 ### Teachers:
-- Username: `tech1` / Password: `teacher123`
-- Username: `tech2` / Password: `teacher123`
+- Configure via admin panel after initial setup
 
 ### Reset Password Utility:
 ```bash
