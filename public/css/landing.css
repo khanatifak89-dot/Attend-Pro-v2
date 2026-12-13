@@ -32,7 +32,7 @@ body {
     gap: 12px;
     font-size: 24px;
     font-weight: 700;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--primary), var(--primary));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -50,13 +50,13 @@ body {
 }
 
 .nav-links a:hover {
-    color: #667eea;
+    color: var(--primary);
 }
 
 /* Hero Section */
 .hero {
     padding: 100px 0;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
     color: white;
 }
 
@@ -99,7 +99,7 @@ body {
 
 .btn-primary {
     background: white;
-    color: #667eea;
+    color: var(--primary);
 }
 
 .btn-primary:hover {
@@ -115,7 +115,7 @@ body {
 
 .btn-outline:hover {
     background: white;
-    color: #667eea;
+    color: var(--primary);
 }
 
 .btn-lg {
@@ -184,7 +184,7 @@ body {
 
 .feature-card i {
     font-size: 48px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--primary), var(--primary));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 20px;

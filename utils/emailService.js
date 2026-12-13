@@ -25,7 +25,7 @@ class EmailService {
                 subject: `⚠️ Low Attendance Alert - ${classData.CLASSNAME}`,
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; text-align: center;">
+                        <div style="background: linear-gradient(135deg, #0F766E, #0F766E); padding: 30px; text-align: center;">
                             <h1 style="color: white; margin: 0;">AttendPro</h1>
                         </div>
                         <div style="padding: 30px; background: #f8f9fa;">
@@ -82,7 +82,7 @@ class EmailService {
                 subject: '📊 Weekly Attendance Summary',
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; text-align: center;">
+                        <div style="background: linear-gradient(135deg, #0F766E, #0F766E); padding: 30px; text-align: center;">
                             <h1 style="color: white; margin: 0;">AttendPro</h1>
                         </div>
                         <div style="padding: 30px; background: #f8f9fa;">
@@ -92,7 +92,7 @@ class EmailService {
                             
                             <table style="width: 100%; border-collapse: collapse; margin: 20px 0; background: white;">
                                 <thead>
-                                    <tr style="background: #667eea; color: white;">
+                                    <tr style="background: #0F766E; color: white;">
                                         <th style="padding: 10px; text-align: left;">Class</th>
                                         <th style="padding: 10px; text-align: left;">Present</th>
                                         <th style="padding: 10px; text-align: left;">Total</th>
@@ -129,7 +129,7 @@ class EmailService {
                 subject: `Leave Request ${status === 'pending' ? 'Submitted' : status.toUpperCase()}`,
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; text-align: center;">
+                        <div style="background: linear-gradient(135deg, #0F766E, #0F766E); padding: 30px; text-align: center;">
                             <h1 style="color: white; margin: 0;">AttendPro</h1>
                         </div>
                         <div style="padding: 30px; background: #f8f9fa;">
@@ -173,7 +173,7 @@ class EmailService {
                 subject: `📢 ${announcement.title}`,
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; text-align: center;">
+                        <div style="background: linear-gradient(135deg, #0F766E, #0F766E); padding: 30px; text-align: center;">
                             <h1 style="color: white; margin: 0;">AttendPro</h1>
                         </div>
                         <div style="padding: 30px; background: #f8f9fa;">

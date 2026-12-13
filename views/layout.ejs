@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0F766E">
+    <meta name="color-scheme" content="light dark">
     <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>AttendPro Enhanced</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/favicon.png">
     
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts: Inter weights 400, 600, 700 only, font-display: swap -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
     <!-- Main CSS -->
     <link rel="stylesheet" href="/css/main.css">
@@ -27,19 +28,22 @@
 </head>
 <body class="<%= user && user.PREFERENCES && user.PREFERENCES.theme === 'dark' ? 'dark-theme' : '' %>">
     
+    <!-- Skip to content link for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    
     <% if (user) { %>
         <%- include('partials/navbar') %>
         <%- include('partials/sidebar') %>
     <% } %>
     
-    <main class="<%= user ? 'main-content' : 'main-content-full' %>">
+    <main id="main-content" class="<%= user ? 'main-content' : 'main-content-full' %>" role="main">
         <!-- Flash Messages -->
         <% if (typeof message !== 'undefined' && message) { %>
-            <div class="alert alert-<%= messageType || 'info' %>" id="flash-message">
-                <i class="fas fa-<%= messageType === 'error' ? 'exclamation-circle' : messageType === 'success' ? 'check-circle' : 'info-circle' %>"></i>
+            <div class="alert alert-<%= messageType || 'info' %>" id="flash-message" role="<%= messageType === 'error' ? 'alert' : 'status' %>">
+                <i class="fas fa-<%= messageType === 'error' ? 'exclamation-circle' : messageType === 'success' ? 'check-circle' : 'info-circle' %>" aria-hidden="true"></i>
                 <%= message %>
-                <button class="alert-close" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
+                <button class="alert-close" id="flash-close" aria-label="Close message">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
         <% } %>
@@ -55,20 +59,12 @@
     <!-- Main JS -->
     <script src="/js/main.js"></script>
     
+    <!-- Motion System -->
+    <script src="/js/motion.js"></script>
+    
     <!-- Page-specific JS -->
     <% if (typeof pageJS !== 'undefined') { %>
         <script src="<%= pageJS %>"></script>
     <% } %>
-    
-    <!-- Auto-hide flash messages -->
-    <script>
-        setTimeout(() => {
-            const flashMsg = document.getElementById('flash-message');
-            if (flashMsg) {
-                flashMsg.style.animation = 'slideOut 0.3s ease-out';
-                setTimeout(() => flashMsg.remove(), 300);
-            }
-        }, 5000);
-    </script>
 </body>
 </html>

@@ -1,5 +1,34 @@
 // Main JavaScript for AttendPro Enhanced
 
+// Flash Message Auto-dismiss and Close Handler
+document.addEventListener('DOMContentLoaded', function() {
+    const flashMsg = document.getElementById('flash-message');
+    if (flashMsg) {
+        const flashClose = document.getElementById('flash-close');
+        
+        // Close button handler (CSP-safe, no inline onclick)
+        if (flashClose) {
+            flashClose.addEventListener('click', function() {
+                flashMsg.style.opacity = '0';
+                flashMsg.style.transform = 'translateY(-8px)';
+                setTimeout(() => flashMsg.remove(), 200);
+            });
+        }
+        
+        // Auto-dismiss after duration based on type
+        const isError = flashMsg.classList.contains('alert-error');
+        const duration = isError ? 6000 : 4000;
+        
+        setTimeout(() => {
+            if (flashMsg.parentElement) {
+                flashMsg.style.opacity = '0';
+                flashMsg.style.transform = 'translateY(-8px)';
+                setTimeout(() => flashMsg.remove(), 200);
+            }
+        }, duration);
+    }
+});
+
 // Sidebar Toggle
 document.getElementById('sidebarToggle')?.addEventListener('click', () => {
     document.getElementById('sidebar').classList.toggle('collapsed');
@@ -33,12 +62,16 @@ function toggleTheme() {
 // Make toggleTheme globally accessible
 window.toggleTheme = toggleTheme;
 
-// Load saved theme
+// Load saved theme or follow system preference
 document.addEventListener('DOMContentLoaded', function() {
     const savedTheme = localStorage.getItem('theme');
-    console.log('Saved theme:', savedTheme);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    console.log('Saved theme:', savedTheme, 'Prefers dark:', prefersDark);
     
-    if (savedTheme === 'dark') {
+    // Apply theme: saved preference > system preference
+    const shouldBeDark = savedTheme === 'dark' || (savedTheme === null && prefersDark);
+    
+    if (shouldBeDark) {
         document.body.classList.add('dark-theme');
         console.log('Dark theme applied');
         
