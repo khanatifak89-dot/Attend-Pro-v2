@@ -418,18 +418,27 @@ DELIMITER ;
 -- INITIAL DATA (Admin User)
 -- ============================================
 
--- Insert default admin user (password: admin123)
--- Password hash for 'admin123' using bcrypt
-INSERT INTO users (username, password, full_name, email, role, department, is_active)
-VALUES (
-    'admin',
-    '$2b$10$rKvVPZqGvVZqGvVZqGvVZuK5YqGvVZqGvVZqGvVZqGvVZqGvVZqGv', -- admin123
-    'System Administrator',
-    'admin@attendpro.com',
-    'admin',
-    'Administration',
-    TRUE
-);
+-- NOTE: To create admin user, use the sync-database.js script instead:
+--   node scripts/sync-database.js
+-- 
+-- This script will read the ADMIN_DEFAULT_PASSWORD from .env file
+-- and create the admin user with proper password hashing.
+--
+-- Default admin username: admin
+-- Password: Set via ADMIN_DEFAULT_PASSWORD in .env (default: 123456)
+-- Email: admin@example.com
+
+-- If you need to manually insert admin user, use this template:
+-- INSERT INTO users (username, password, full_name, email, role, department, is_active)
+-- VALUES (
+--     'admin',
+--     '$2b$10$<YOUR_BCRYPT_HASH_HERE>', -- Generate hash using: node -e "console.log(require('bcrypt').hashSync('your_password', 10))"
+--     'System Administrator',
+--     'admin@example.com',
+--     'admin',
+--     'Administration',
+--     TRUE
+-- );
 
 -- ============================================
 -- INDEXES FOR PERFORMANCE

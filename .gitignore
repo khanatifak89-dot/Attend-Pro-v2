@@ -10,3 +10,5 @@ temp/
 .vscode/
 .idea/
 utils/test-*.js
+test-*.html
+*.test.html

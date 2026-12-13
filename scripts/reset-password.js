@@ -5,8 +5,8 @@
  *   node reset-password.js <username> <new-password>
  * 
  * Example:
- *   node reset-password.js admin admin123
- *   node reset-password.js tech1 password123
+ *   node reset-password.js admin NewSecurePass123
+ *   node reset-password.js tech1 MyPassword456
  */
 
 require('dotenv').config();
@@ -22,8 +22,8 @@ const newPassword = args[1];
 if (!username || !newPassword) {
     console.log('\n❌ Usage: node reset-password.js <username> <new-password>\n');
     console.log('Examples:');
-    console.log('  node reset-password.js admin admin123');
-    console.log('  node reset-password.js tech1 password123\n');
+    console.log('  node reset-password.js admin NewSecurePass123');
+    console.log('  node reset-password.js tech1 MyPassword456\n');
     process.exit(1);
 }
 
