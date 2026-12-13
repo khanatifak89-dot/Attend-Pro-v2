@@ -48,19 +48,25 @@ function toggleTheme() {
         darkModeToggle.checked = isDark;
     }
     
-    // Update icon in navbar
-    const darkModeBtn = document.querySelector('.dropdown-item[onclick="toggleTheme()"]');
-    if (darkModeBtn) {
-        const icon = darkModeBtn.querySelector('i');
-        if (icon) {
-            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
-        }
-        darkModeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Light Mode' : '<i class="fas fa-moon"></i> Dark Mode';
+    // Update dark mode button in navbar
+    const darkModeText = document.getElementById('darkModeText');
+    const darkModeIcon = document.querySelector('#darkModeButton i');
+    if (darkModeText && darkModeIcon) {
+        darkModeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        darkModeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
     }
 }
 
 // Make toggleTheme globally accessible
 window.toggleTheme = toggleTheme;
+
+// Dark mode button click listener (CSP-safe)
+document.addEventListener('DOMContentLoaded', function() {
+    const darkModeButton = document.getElementById('darkModeButton');
+    if (darkModeButton) {
+        darkModeButton.addEventListener('click', toggleTheme);
+    }
+});
 
 // Load saved theme or follow system preference
 document.addEventListener('DOMContentLoaded', function() {
