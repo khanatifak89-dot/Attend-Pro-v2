@@ -117,9 +117,11 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
     req.session.userId = user.USER_ID;
     req.session.userRole = user.ROLE;
     
-    // Remember me
+    // Remember me - set cookie expiry
     if (rememberMe) {
         req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+    } else {
+        req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 day (browser session)
     }
     
     logger.info('User logged in:', { userId: user.USER_ID, username: user.USERNAME, role: user.ROLE });
