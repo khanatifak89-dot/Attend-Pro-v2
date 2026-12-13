@@ -285,7 +285,7 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=attendpro_dev
 DB_USER=root
-DB_PASSWORD=root
+DB_PASSWORD=<your-db-password>
 
 SESSION_SECRET=dev-secret-key-change-in-production
 EMAIL_ENABLED=false
@@ -304,7 +304,7 @@ DB_HOST=db.yourdomain.com
 DB_PORT=3306
 DB_NAME=attendpro_prod
 DB_USER=attendpro_user
-DB_PASSWORD=strong-secure-password-here
+DB_PASSWORD=<generate-strong-password>
 
 SESSION_SECRET=very-long-random-secure-key-generated-with-openssl
 SESSION_COOKIE_SECURE=true
@@ -326,9 +326,9 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=attendpro_test
 DB_USER=root
-DB_PASSWORD=root
+DB_PASSWORD=<your-db-password>
 
-SESSION_SECRET=test-secret-key
+SESSION_SECRET=<generate with: openssl rand -hex 32>
 EMAIL_ENABLED=false
 ```
 

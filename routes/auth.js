@@ -23,7 +23,10 @@ router.get('/login', (req, res) => {
     res.render('login', { 
         message: null, 
         messageType: null,
-        errors: null 
+        errors: null,
+        config: {
+            ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+        }
     });
 });
 
@@ -36,7 +39,10 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
         return res.render('login', {
             message: req.validationErrors[0].msg,
             messageType: 'error',
-            errors: req.validationErrors
+            errors: req.validationErrors,
+            config: {
+                ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+            }
         });
     }
     
@@ -54,7 +60,10 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
         return res.render('login', {
             message: 'Invalid username/email or password',
             messageType: 'error',
-            errors: null
+            errors: null,
+            config: {
+                ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+            }
         });
     }
     
@@ -63,7 +72,10 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
         return res.render('login', {
             message: 'Account is locked due to too many failed login attempts. Please try again later.',
             messageType: 'error',
-            errors: null
+            errors: null,
+            config: {
+                ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+            }
         });
     }
     
@@ -72,7 +84,10 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
         return res.render('login', {
             message: 'Your account has been deactivated. Please contact administrator.',
             messageType: 'error',
-            errors: null
+            errors: null,
+            config: {
+                ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+            }
         });
     }
     
@@ -84,7 +99,10 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
         return res.render('login', {
             message: 'Invalid username/email or password',
             messageType: 'error',
-            errors: null
+            errors: null,
+            config: {
+                ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION === 'true'
+            }
         });
     }
     
@@ -99,9 +117,11 @@ router.post('/login', loginLimiter, validateLogin, asyncHandler(async (req, res)
     req.session.userId = user.USER_ID;
     req.session.userRole = user.ROLE;
     
-    // Remember me
+    // Remember me - set cookie expiry
     if (rememberMe) {
         req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+    } else {
+        req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 day (browser session)
     }
     
     logger.info('User logged in:', { userId: user.USER_ID, username: user.USERNAME, role: user.ROLE });

@@ -5,6 +5,18 @@ const logger = require('../utils/logger');
 // Require authentication
 const requireAuth = async (req, res, next) => {
     if (!req.session.userId) {
+        // Check if this is an AJAX/fetch request
+        const isAjax = req.xhr || 
+                       req.headers.accept?.includes('application/json') ||
+                       req.headers['content-type']?.includes('application/json');
+        
+        if (isAjax) {
+            return res.status(401).json({ 
+                success: false, 
+                error: 'Unauthorized',
+                message: 'Please login to continue' 
+            });
+        }
         return res.redirect('/login');
     }
     
@@ -13,6 +25,19 @@ const requireAuth = async (req, res, next) => {
         
         if (!user || !user.ISACTIVE) {
             req.session.destroy();
+            
+            // Check if AJAX request
+            const isAjax = req.xhr || 
+                           req.headers.accept?.includes('application/json') ||
+                           req.headers['content-type']?.includes('application/json');
+            
+            if (isAjax) {
+                return res.status(401).json({ 
+                    success: false,
+                    error: 'Unauthorized',
+                    message: 'User account is inactive or not found' 
+                });
+            }
             return res.redirect('/login');
         }
         
@@ -21,6 +46,19 @@ const requireAuth = async (req, res, next) => {
         next();
     } catch (error) {
         logger.error('Auth middleware error:', error);
+        
+        // Check if AJAX request
+        const isAjax = req.xhr || 
+                       req.headers.accept?.includes('application/json') ||
+                       req.headers['content-type']?.includes('application/json');
+        
+        if (isAjax) {
+            return res.status(500).json({ 
+                success: false,
+                error: 'Internal server error',
+                message: 'Authentication check failed' 
+            });
+        }
         res.redirect('/login');
     }
 };

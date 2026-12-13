@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Test - Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .btn {
+            padding: 12px 24px;
+            margin: 10px 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #output {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>QR System Test</h1>
+    <p>User: <strong><%= user ? user.USERNAME : 'Not logged in' %></strong></p>
+    <p>Role: <strong><%= user ? user.ROLE : 'N/A' %></strong></p>
+    
+    <div>
+        <button class="btn" onclick="testAuth()">Test 1: Check Auth</button>
+        <button class="btn" onclick="startSession()">Test 2: Start Session</button>
+        <button class="btn" onclick="getToken()">Test 3: Get Token</button>
+        <button class="btn" onclick="clearOutput()">Clear Output</button>
+    </div>
+    
+    <div id="output">Output will appear here...</div>
+
+    <script>
+        const output = document.getElementById('output');
+        let currentSessionId = null;
+        
+        function log(message, isError = false) {
+            const time = new Date().toLocaleTimeString();
+            const className = isError ? 'error' : 'success';
+            output.innerHTML += `<span class="${className}">[${time}] ${message}</span>\n`;
+            console.log(message);
+        }
+        
+        function clearOutput() {
+            output.innerHTML = 'Output cleared...\n';
+        }
+        
+        async function testAuth() {
+            log('Testing authentication...');
+            try {
+                const response = await fetch('/dashboard', {
+                    credentials: 'same-origin'
+                });
+                log(`Auth test response: ${response.status} ${response.statusText}`);
+                log(`Content-Type: ${response.headers.get('content-type')}`);
+                
+                if (response.status === 200) {
+                    log('✓ Authentication working!');
+                } else {
+                    log('✗ Authentication failed!', true);
+                }
+            } catch (error) {
+                log('✗ Error: ' + error.message, true);
+            }
+        }
+        
+        async function startSession() {
+            log('Starting QR session...');
+            try {
+                const response = await fetch('/qr-attendance/session/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        classId: 1, // Test with class ID 1
+                        duration: 60
+                    })
+                });
+                
+                log(`Response status: ${response.status}`);
+                const data = await response.json();
+                log(`Response: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    currentSessionId = data.session.sessionId;
+                    log(`✓ Session started! Session ID: ${currentSessionId}`);
+                } else {
+                    log(`✗ Failed: ${data.message}`, true);
+                }
+            } catch (error) {
+                log('✗ Error: ' + error.message, true);
+            }
+        }
+        
+        async function getToken() {
+            if (!currentSessionId) {
+                log('✗ No session! Run Test 2 first.', true);
+                return;
+            }
+            
+            log(`Getting token for session ${currentSessionId}...`);
+            try {
+                const response = await fetch(`/qr-attendance/session/${currentSessionId}/token`, {
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                log(`Response status: ${response.status}`);
+                log(`Content-Type: ${response.headers.get('content-type')}`);
+                
+                // Check if HTML (redirect)
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('text/html')) {
+                    log('✗ Received HTML instead of JSON (redirected to login?)', true);
+                    const html = await response.text();
+                    log(`HTML length: ${html.length} chars`);
+                    return;
+                }
+                
+                const data = await response.json();
+                log(`Response: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    log(`✓ Token received: ${data.token.substring(0, 20)}...`);
+                } else {
+                    log(`✗ Failed: ${data.message}`, true);
+                }
+            } catch (error) {
+                log('✗ Error: ' + error.message, true);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -119,7 +119,8 @@ Class.init({
     // Settings
     ISACTIVE: {
         type: DataTypes.BOOLEAN,
-        defaultValue: true
+        defaultValue: true,
+        field: 'ISACTIVE'  // Explicit column name
     },
     ALLOW_LATE_ATTENDANCE: {
         type: DataTypes.BOOLEAN,

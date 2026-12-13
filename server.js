@@ -1,3 +1,6 @@
+// Set timezone to IST (India Standard Time)
+process.env.TZ = 'Asia/Kolkata';
+
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
@@ -26,6 +29,7 @@ const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const classRoutes = require('./routes/class');
 const attendanceRoutes = require('./routes/attendance');
+const qrAttendanceRoutes = require('./routes/qr-attendance');
 const studentRoutes = require('./routes/student');
 const analyticsRoutes = require('./routes/analytics');
 const leaveRoutes = require('./routes/leave');
@@ -96,6 +100,7 @@ app.use('/', authRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use('/class', classRoutes);
 app.use('/attendance', attendanceRoutes);
+app.use('/qr-attendance', qrAttendanceRoutes);
 app.use('/student', studentRoutes);
 app.use('/analytics', analyticsRoutes);
 app.use('/leave', leaveRoutes);
@@ -104,6 +109,18 @@ app.use('/announcements', announcementRoutes);
 app.use('/reports', reportRoutes);
 app.use('/user', userRoutes);
 app.use('/admin', adminRoutes);
+
+// Test console route
+app.get('/test-console', (req, res) => {
+    res.render('test-console');
+});
+
+// QR test simple route
+app.get('/qr-test-simple', (req, res) => {
+    res.render('qr-test-simple', {
+        user: req.session?.user || null
+    });
+});
 
 // API rate limiting
 app.use('/api', apiLimiter);

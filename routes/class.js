@@ -146,19 +146,17 @@ router.get('/:id', requireAuth, hasClassAccess, asyncHandler(async (req, res) =>
         order: [['ROLLNO', 'ASC']]
     });
     
-    // Get today's attendance
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    // Get today's attendance (use local date string)
+    const targetDate = new Date();
+    const year = targetDate.getFullYear();
+    const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const day = String(targetDate.getDate()).padStart(2, '0');
+    const todayString = `${year}-${month}-${day}`;
     
     const todayAttendance = await Attendance.findAll({
         where: {
             CLASS_ID: classDoc.CLASS_ID,
-            DATE: {
-                [Op.gte]: today,
-                [Op.lt]: tomorrow
-            }
+            DATE: todayString  // Direct string comparison with DATEONLY field
         },
         include: [{
             model: Student,

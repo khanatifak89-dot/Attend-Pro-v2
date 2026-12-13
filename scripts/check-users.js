@@ -1,6 +1,6 @@
 require('dotenv').config();
-const { sequelize } = require('./config/database');
-const User = require('./models/User');
+const { sequelize } = require('../config/database');
+const User = require('../models/User');
 
 async function checkUsers() {
     try {
@@ -30,27 +30,20 @@ async function checkUsers() {
             console.log('-'.repeat(80));
         });
         
-        console.log('\n📝 LOGIN CREDENTIALS (from sample data):');
+        console.log('\n📝 LOGIN CREDENTIALS:');
         console.log('='.repeat(80));
         console.log('Admin Account:');
         console.log('  Username: admin');
-        console.log('  Password: admin123');
+        console.log('  Password: (Set via ADMIN_DEFAULT_PASSWORD in .env)');
         console.log('  Role: admin\n');
         
-        console.log('Teacher Accounts:');
-        console.log('  Username: tech1 | Password: password123 | Role: teacher');
-        console.log('  Username: tech2 | Password: password123 | Role: teacher\n');
-        
-        console.log('HOD Account:');
-        console.log('  Username: hod1 | Password: password123 | Role: hod\n');
-        
-        console.log('Student Accounts:');
-        console.log('  Username: stud1 | Password: password123 | Role: student');
-        console.log('  Username: stud2 | Password: password123 | Role: student');
-        console.log('  Username: stud3 | Password: password123 | Role: student\n');
+        console.log('Test Accounts (if created):');
+        console.log('  Refer to .env file for TEST_* credentials');
+        console.log('  Default password for local dev: 123456\n');
         
         console.log('='.repeat(80));
-        console.log('Note: Passwords are hashed in the database using bcrypt');
+        console.log('Note: All passwords are hashed in the database using bcrypt');
+        console.log('      Credentials are stored in .env file (not in git)');
         console.log('='.repeat(80));
         
         await sequelize.close();

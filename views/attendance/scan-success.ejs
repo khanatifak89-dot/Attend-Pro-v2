@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Marked - AttendPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .success-container {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            animation: scaleIn 0.5s ease-out 0.2s both;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-icon i {
+            font-size: 48px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .info-cards {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            text-align: left;
+        }
+
+        .info-card-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .info-card-value.large {
+            font-size: 24px;
+            color: #28a745;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .success-container {
+                padding: 32px 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h1>Attendance Marked Successfully!</h1>
+        <p class="subtitle">Your presence has been recorded</p>
+
+        <% if (typeof attendance !== 'undefined' && attendance) { %>
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-card-label">
+                    <i class="fas fa-calendar"></i> Date
+                </div>
+                <div class="info-card-value">
+                    <%= new Date(attendance.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-label">
+                    <i class="fas fa-clock"></i> Marked At
+                </div>
+                <div class="info-card-value">
+                    <%= new Date(attendance.markedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) %>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-label">
+                    <i class="fas fa-check-circle"></i> Status
+                </div>
+                <div class="info-card-value">
+                    <%= attendance.status.toUpperCase() %> (<%= attendance.lectures %> lecture<%= attendance.lectures > 1 ? 's' : '' %>)
+                </div>
+            </div>
+
+            <% if (typeof student !== 'undefined' && student && student.attendancePercentage) { %>
+            <div class="info-card">
+                <div class="info-card-label">
+                    <i class="fas fa-chart-line"></i> Your Attendance
+                </div>
+                <div class="info-card-value large">
+                    <%= student.attendancePercentage.toFixed(2) %>%
+                </div>
+            </div>
+            <% } %>
+        </div>
+        <% } %>
+
+        <a href="/dashboard" class="btn btn-primary">
+            <i class="fas fa-home"></i> Go to Dashboard
+        </a>
+
+        <a href="/student/attendance" class="btn btn-outline">
+            <i class="fas fa-chart-bar"></i> View Full Attendance
+        </a>
+    </div>
+
+    <script>
+        // Auto-redirect after 10 seconds
+        setTimeout(() => {
+            window.location.href = '/dashboard';
+        }, 10000);
+    </script>
+</body>
+</html>
