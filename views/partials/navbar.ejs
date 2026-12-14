@@ -41,17 +41,25 @@
             <!-- User Menu -->
             <div class="navbar-item dropdown">
                 <button class="navbar-btn user-btn" id="userMenuBtn" aria-label="User menu" aria-haspopup="true" aria-expanded="false">
-                    <div class="user-avatar" aria-hidden="true">
-                        <%= user.FULLNAME.charAt(0).toUpperCase() %>
-                    </div>
+                    <% if (user.PROFILE_PICTURE) { %>
+                        <img src="<%= user.PROFILE_PICTURE %>" alt="<%= user.FULLNAME %>" class="user-avatar">
+                    <% } else { %>
+                        <div class="user-avatar" aria-hidden="true">
+                            <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                        </div>
+                    <% } %>
                     <span class="user-name"><%= user.FULLNAME %></span>
                     <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu" id="userDropdown" role="menu">
                     <div class="user-info">
-                        <div class="user-avatar-large" aria-hidden="true">
-                            <%= user.FULLNAME.charAt(0).toUpperCase() %>
-                        </div>
+                        <% if (user.PROFILE_PICTURE) { %>
+                            <img src="<%= user.PROFILE_PICTURE %>" alt="<%= user.FULLNAME %>" class="user-avatar-large">
+                        <% } else { %>
+                            <div class="user-avatar-large" aria-hidden="true">
+                                <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                            </div>
+                        <% } %>
                         <div class="user-details">
                             <div class="user-name"><%= user.FULLNAME %></div>
                             <div class="user-role"><%= user.ROLE.toUpperCase() %></div>

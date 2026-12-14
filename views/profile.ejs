@@ -19,11 +19,26 @@
     <div class="profile-container">
         <div class="profile-card">
             <div class="profile-header">
-                <div class="profile-avatar-large">
-                    <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                <div class="profile-avatar-container">
+                    <% if (user.PROFILE_PICTURE) { %>
+                        <img src="<%= user.PROFILE_PICTURE %>" alt="<%= user.FULLNAME %>" class="profile-avatar-large" id="profileAvatar">
+                    <% } else { %>
+                        <div class="profile-avatar-large" id="profileAvatar">
+                            <%= user.FULLNAME.charAt(0).toUpperCase() %>
+                        </div>
+                    <% } %>
+                    <button class="avatar-upload-btn" id="avatarUploadBtn" data-press>
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
                 </div>
                 <h2><%= user.FULLNAME %></h2>
                 <p class="profile-role"><%= user.ROLE.toUpperCase() %></p>
+                <% if (user.PROFILE_PICTURE) { %>
+                    <button class="btn btn-ghost btn-sm" id="removeAvatarBtn">
+                        <i class="fas fa-trash"></i> Remove Photo
+                    </button>
+                <% } %>
             </div>
             
             <div class="profile-info">
@@ -72,65 +87,229 @@
     margin: 0 auto;
 }
 .profile-card {
-    background: white;
-    border-radius: 12px;
-    padding: 40px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: var(--s-7);
+    box-shadow: var(--e1);
 }
 .profile-header {
     text-align: center;
-    padding-bottom: 30px;
-    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid var(--border);
+}
+.profile-avatar-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto var(--s-4);
 }
 .profile-avatar-large {
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);
+    background: var(--primary);
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 48px;
-    font-weight: bold;
-    margin: 0 auto 20px;
+    font-weight: 700;
+    object-fit: cover;
+}
+.avatar-upload-btn {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    border: 3px solid var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+    box-shadow: var(--e2);
+}
+.avatar-upload-btn:hover {
+    background: var(--primary-hover);
+    transform: scale(1.1);
 }
 .profile-header h2 {
-    margin: 0 0 10px 0;
-    font-size: 28px;
+    margin: 0 0 var(--s-2) 0;
+    font-size: var(--fs-3xl);
+    color: var(--ink);
 }
 .profile-role {
-    color: #0F766E;
+    color: var(--primary);
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--fs-md);
+    margin-bottom: var(--s-3);
 }
 .profile-info {
-    padding-top: 30px;
+    padding-top: var(--s-6);
 }
 .info-row {
     display: flex;
     justify-content: space-between;
-    padding: 15px 0;
-    border-bottom: 1px solid #f0f0f0;
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--border);
 }
 .info-row:last-child {
     border-bottom: none;
 }
 .info-label {
-    color: #666;
+    color: var(--muted);
     font-weight: 500;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--s-2);
 }
 .info-label i {
-    color: #0F766E;
+    color: var(--primary);
     width: 20px;
 }
 .info-value {
     font-weight: 600;
-    color: #333;
+    color: var(--ink);
 }
+</style>
+<script>
+(function() {
+    'use strict';
+    
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarUploadBtn = document.getElementById('avatarUploadBtn');
+    const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+    const profileAvatar = document.getElementById('profileAvatar');
+    
+    // Trigger file input on button click
+    if (avatarUploadBtn && avatarInput) {
+        avatarUploadBtn.addEventListener('click', function() {
+            avatarInput.click();
+        });
+    }
+    
+    // Handle file upload
+    if (avatarInput) {
+        avatarInput.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                return;
+            }
+            
+            // Validate file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                return;
+            }
+            
+            // Show loading state
+            avatarUploadBtn.disabled = true;
+            avatarUploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            // Upload file
+            const formData = new FormData();
+            formData.append('avatar', file);
+            
+            try {
+                const response = await fetch('/profile/upload-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update avatar image
+                    if (profileAvatar.tagName === 'IMG') {
+                        profileAvatar.src = data.avatarUrl + '?t=' + Date.now();
+                    } else {
+                        // Replace div with img
+                        const img = document.createElement('img');
+                        img.src = data.avatarUrl;
+                        img.alt = 'Profile Photo';
+                        img.className = 'profile-avatar-large';
+                        img.id = 'profileAvatar';
+                        profileAvatar.replaceWith(img);
+                    }
+                    
+                    // Show success message
+                    showToast('Profile photo updated successfully', 'success');
+                    
+                    // Reload page to update navbar avatar
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    alert(data.message || 'Failed to upload photo');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Failed to upload photo. Please try again.');
+            } finally {
+                avatarUploadBtn.disabled = false;
+                avatarUploadBtn.innerHTML = '<i class="fas fa-camera"></i>';
+                avatarInput.value = '';
+            }
+        });
+    }
+    
+    // Handle avatar removal
+    if (removeAvatarBtn) {
+        removeAvatarBtn.addEventListener('click', async function() {
+            if (!confirm('Are you sure you want to remove your profile photo?')) {
+                return;
+            }
+            
+            removeAvatarBtn.disabled = true;
+            removeAvatarBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Removing...';
+            
+            try {
+                const response = await fetch('/profile/delete-photo', {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Profile photo removed successfully', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    alert(data.message || 'Failed to remove photo');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('Failed to remove photo. Please try again.');
+            } finally {
+                removeAvatarBtn.disabled = false;
+                removeAvatarBtn.innerHTML = '<i class="fas fa-trash"></i> Remove Photo';
+            }
+        });
+    }
+    
+    // Simple toast function
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+})();
+</script>
 </style>
 </body>
 </html>

@@ -4,8 +4,11 @@ const { Op } = require('sequelize');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { validateRegistration, validateLogin } = require('../middleware/validation');
 const { loginLimiter, registrationLimiter } = require('../middleware/security');
+const upload = require('../middleware/upload');
 const User = require('../models/User');
 const logger = require('../utils/logger');
+const path = require('path');
+const fs = require('fs');
 
 // Home page
 router.get('/', (req, res) => {
@@ -226,6 +229,103 @@ router.get('/profile', asyncHandler(async (req, res) => {
         currentPage: 'profile',
         user
     });
+}));
+
+// Update profile photo
+router.post('/profile/upload-photo', (req, res, next) => {
+    upload.single('avatar')(req, res, async (err) => {
+        if (err) {
+            logger.error('Multer error:', err);
+            return res.status(400).json({ 
+                success: false, 
+                message: err.message || 'File upload error' 
+            });
+        }
+        
+        if (!req.session.userId) {
+            return res.status(401).json({ success: false, message: 'Not authenticated' });
+        }
+        
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No file uploaded' });
+        }
+        
+        try {
+            const user = await User.findByPk(req.session.userId);
+            
+            if (!user) {
+                return res.status(404).json({ success: false, message: 'User not found' });
+            }
+            
+            // Delete old avatar if exists
+            if (user.PROFILE_PICTURE) {
+                const oldPath = path.join(__dirname, '../public', user.PROFILE_PICTURE);
+                if (fs.existsSync(oldPath)) {
+                    fs.unlinkSync(oldPath);
+                }
+            }
+            
+            // Save new avatar path
+            const avatarPath = `/uploads/avatars/${req.file.filename}`;
+            await user.update({ PROFILE_PICTURE: avatarPath });
+            
+            logger.info('Profile photo updated:', { userId: user.USER_ID, path: avatarPath });
+            
+            res.json({
+                success: true,
+                message: 'Profile photo updated successfully',
+                avatarUrl: avatarPath
+            });
+        } catch (error) {
+            logger.error('Profile photo upload error:', error);
+            
+            // Delete uploaded file if database update fails
+            if (req.file) {
+                const filePath = path.join(__dirname, '../public/uploads/avatars', req.file.filename);
+                if (fs.existsSync(filePath)) {
+                    fs.unlinkSync(filePath);
+                }
+            }
+            
+            res.status(500).json({
+                success: false,
+                message: 'Failed to update profile photo: ' + error.message
+            });
+        }
+    });
+});
+
+// Delete profile photo
+router.delete('/profile/delete-photo', asyncHandler(async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
+    
+    try {
+        const user = await User.findByPk(req.session.userId);
+        
+        if (user.PROFILE_PICTURE) {
+            const filePath = path.join(__dirname, '../public', user.PROFILE_PICTURE);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+            
+            await user.update({ PROFILE_PICTURE: null });
+            
+            logger.info('Profile photo deleted:', { userId: user.USER_ID });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Profile photo deleted successfully'
+        });
+    } catch (error) {
+        logger.error('Profile photo delete error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to delete profile photo'
+        });
+    }
 }));
 
 // Settings page
