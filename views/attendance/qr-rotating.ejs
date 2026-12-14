@@ -434,38 +434,99 @@
         @media (max-width: 1024px) {
             .qr-stage {
                 grid-template-columns: 1fr;
-                max-width: 600px;
+                max-width: 700px;
+            }
+
+            /* QR stays on top, info panel below */
+            .qr-display {
+                order: 1;
             }
 
             .info-panel {
-                order: -1;
+                order: 2;
             }
 
+            /* Compact horizontal stats */
             .stats-grid {
                 grid-template-columns: repeat(3, 1fr);
+                gap: var(--s-3);
+            }
+
+            .stat-card {
+                padding: var(--s-3);
+            }
+
+            .stat-card__icon {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+                margin-bottom: var(--s-2);
+            }
+
+            .stat-card__label {
+                font-size: 10px;
+            }
+
+            .stat-card__value {
+                font-size: var(--fs-xl);
+            }
+
+            /* Compact instructions */
+            .instructions-card {
+                padding: var(--s-4);
+            }
+
+            .instructions-card h3 {
+                font-size: var(--fs-sm);
+            }
+
+            .instructions-card ol {
+                font-size: var(--fs-xs);
+            }
+
+            /* Horizontal action buttons */
+            .action-btns {
+                flex-direction: row;
+                gap: var(--s-3);
+            }
+
+            .btn {
+                flex: 1;
+                padding: var(--s-3);
+                font-size: var(--fs-sm);
             }
         }
 
         @media (max-width: 640px) {
             body {
-                padding: var(--s-2);
+                padding: var(--s-3);
+            }
+
+            .qr-stage {
+                gap: var(--s-4);
             }
 
             .qr-display {
-                padding: var(--s-5);
+                padding: var(--s-4);
                 min-height: auto;
             }
 
             .qr-header h1 {
-                font-size: var(--fs-2xl);
+                font-size: var(--fs-xl);
             }
 
             .class-meta {
-                font-size: var(--fs-md);
+                font-size: var(--fs-sm);
+            }
+
+            .status-pill {
+                font-size: 11px;
+                padding: var(--s-1) var(--s-3);
             }
 
             .qr-core {
-                max-width: 320px;
+                max-width: 280px;
+                margin: var(--s-4) 0;
             }
 
             .countdown-ring__circle,
@@ -473,16 +534,51 @@
                 stroke-width: 6;
             }
 
+            .qr-image-box {
+                border-width: 2px;
+            }
+
+            .qr-timer {
+                padding: var(--s-3);
+                min-width: 160px;
+            }
+
+            .qr-timer__label {
+                font-size: 10px;
+            }
+
             .qr-timer__value {
-                font-size: 36px;
+                font-size: 32px;
             }
 
-            .stat-card__value {
-                font-size: var(--fs-2xl);
+            .qr-timer__sub {
+                font-size: 10px;
             }
 
-            .stats-grid {
-                grid-template-columns: 1fr;
+            /* Stack stats vertically on very small screens */
+            @media (max-width: 400px) {
+                .stats-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .stat-card__value {
+                    font-size: var(--fs-2xl);
+                }
+            }
+        }
+
+        /* Tablet landscape - optimize for horizontal space */
+        @media (min-width: 1025px) and (max-width: 1280px) {
+            .qr-stage {
+                max-width: 1200px;
+            }
+
+            .qr-display {
+                padding: var(--s-6);
+            }
+
+            .info-panel {
+                max-width: 360px;
             }
         }
 
