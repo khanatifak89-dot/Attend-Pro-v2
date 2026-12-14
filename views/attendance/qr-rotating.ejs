@@ -27,11 +27,12 @@
             color: var(--ink);
             min-height: 100vh;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             padding: var(--s-4);
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         /* Mesh gradient background - projector safe */
@@ -57,6 +58,7 @@
             grid-template-columns: 1fr 400px;
             gap: var(--s-6);
             align-items: start;
+            margin: var(--s-4) auto;
         }
 
         /* ====================
@@ -73,7 +75,6 @@
             flex-direction: column;
             align-items: center;
             gap: var(--s-6);
-            min-height: 700px;
         }
 
         .qr-header {
@@ -175,6 +176,7 @@
         .qr-image-box {
             position: relative;
             width: 80%;
+            max-width: 360px;
             aspect-ratio: 1;
             background: white;
             border-radius: var(--r-xl);
@@ -431,22 +433,61 @@
            RESPONSIVE
            ==================== */
         
+        /* Large desktop */
+        @media (min-width: 1281px) {
+            .qr-core {
+                max-width: 450px;
+            }
+        }
+
+        /* Tablet landscape / small desktop (1025px - 1280px) */
+        @media (min-width: 1025px) and (max-width: 1280px) {
+            .qr-stage {
+                max-width: 1200px;
+                grid-template-columns: 1fr 360px;
+                gap: var(--s-5);
+            }
+
+            .qr-display {
+                padding: var(--s-6);
+            }
+
+            .qr-core {
+                max-width: 380px;
+            }
+
+            .info-panel {
+                max-width: 360px;
+            }
+
+            .stat-card {
+                padding: var(--s-4);
+            }
+        }
+
+        /* Tablet portrait / narrow desktop (768px - 1024px) */
         @media (max-width: 1024px) {
             .qr-stage {
                 grid-template-columns: 1fr;
                 max-width: 700px;
+                gap: var(--s-5);
             }
 
-            /* QR stays on top, info panel below */
+            /* QR stays on top */
             .qr-display {
                 order: 1;
+                padding: var(--s-6);
             }
 
             .info-panel {
                 order: 2;
             }
 
-            /* Compact horizontal stats */
+            .qr-core {
+                max-width: 350px;
+            }
+
+            /* Horizontal 3-column stats */
             .stats-grid {
                 grid-template-columns: repeat(3, 1fr);
                 gap: var(--s-3);
@@ -468,7 +509,7 @@
             }
 
             .stat-card__value {
-                font-size: var(--fs-xl);
+                font-size: var(--fs-2xl);
             }
 
             /* Compact instructions */
@@ -478,13 +519,18 @@
 
             .instructions-card h3 {
                 font-size: var(--fs-sm);
+                margin-bottom: var(--s-2);
             }
 
             .instructions-card ol {
                 font-size: var(--fs-xs);
             }
 
-            /* Horizontal action buttons */
+            .instructions-card li {
+                margin-bottom: var(--s-1);
+            }
+
+            /* Horizontal buttons */
             .action-btns {
                 flex-direction: row;
                 gap: var(--s-3);
@@ -497,22 +543,24 @@
             }
         }
 
-        @media (max-width: 640px) {
+        /* Mobile landscape / small tablet (481px - 767px) */
+        @media (max-width: 767px) {
             body {
                 padding: var(--s-3);
             }
 
             .qr-stage {
                 gap: var(--s-4);
+                max-width: 100%;
+                margin: var(--s-2) auto;
             }
 
             .qr-display {
-                padding: var(--s-4);
-                min-height: auto;
+                padding: var(--s-5);
             }
 
             .qr-header h1 {
-                font-size: var(--fs-xl);
+                font-size: var(--fs-2xl);
             }
 
             .class-meta {
@@ -521,11 +569,11 @@
 
             .status-pill {
                 font-size: 11px;
-                padding: var(--s-1) var(--s-3);
+                padding: 6px var(--s-3);
             }
 
             .qr-core {
-                max-width: 280px;
+                max-width: 300px;
                 margin: var(--s-4) 0;
             }
 
@@ -536,11 +584,12 @@
 
             .qr-image-box {
                 border-width: 2px;
+                max-width: 280px;
             }
 
             .qr-timer {
                 padding: var(--s-3);
-                min-width: 160px;
+                min-width: 180px;
             }
 
             .qr-timer__label {
@@ -548,37 +597,210 @@
             }
 
             .qr-timer__value {
-                font-size: 32px;
+                font-size: 36px;
             }
 
             .qr-timer__sub {
                 font-size: 10px;
             }
 
-            /* Stack stats vertically on very small screens */
-            @media (max-width: 400px) {
-                .stats-grid {
-                    grid-template-columns: 1fr;
-                }
-
-                .stat-card__value {
-                    font-size: var(--fs-2xl);
-                }
+            .stat-card__value {
+                font-size: var(--fs-xl);
             }
         }
 
-        /* Tablet landscape - optimize for horizontal space */
-        @media (min-width: 1025px) and (max-width: 1280px) {
+        /* Mobile portrait (up to 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: var(--s-2);
+            }
+
             .qr-stage {
-                max-width: 1200px;
+                gap: var(--s-3);
+                margin: 0 auto;
             }
 
             .qr-display {
-                padding: var(--s-6);
+                padding: var(--s-4);
+                border-radius: var(--r-xl);
             }
 
-            .info-panel {
-                max-width: 360px;
+            .qr-header h1 {
+                font-size: var(--fs-xl);
+            }
+
+            .class-meta {
+                font-size: var(--fs-xs);
+                margin-bottom: var(--s-2);
+            }
+
+            .status-pill {
+                font-size: 10px;
+                padding: 4px var(--s-2);
+                gap: 6px;
+            }
+
+            .status-pulse {
+                width: 6px;
+                height: 6px;
+            }
+
+            .qr-core {
+                max-width: 260px;
+                margin: var(--s-3) 0;
+            }
+
+            .countdown-ring__circle,
+            .countdown-ring__progress {
+                stroke-width: 5;
+            }
+
+            .qr-image-box {
+                border-width: 2px;
+                padding: var(--s-3);
+                max-width: 240px;
+            }
+
+            .qr-timer {
+                padding: var(--s-2) var(--s-3);
+                min-width: 150px;
+            }
+
+            .qr-timer__label {
+                font-size: 9px;
+            }
+
+            .qr-timer__value {
+                font-size: 28px;
+            }
+
+            .qr-timer__sub {
+                font-size: 9px;
+            }
+
+            /* Stack stats vertically */
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--s-2);
+            }
+
+            .stat-card {
+                padding: var(--s-3);
+                display: flex;
+                align-items: center;
+                gap: var(--s-3);
+            }
+
+            .stat-card__icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+
+            .stat-card__content {
+                flex: 1;
+                text-align: left;
+            }
+
+            .stat-card__label {
+                font-size: 10px;
+                margin-bottom: 2px;
+            }
+
+            .stat-card__value {
+                font-size: var(--fs-2xl);
+            }
+
+            /* Compact instructions */
+            .instructions-card {
+                padding: var(--s-3);
+            }
+
+            .instructions-card h3 {
+                font-size: var(--fs-xs);
+                margin-bottom: var(--s-2);
+            }
+
+            .instructions-card ol {
+                font-size: 11px;
+                padding-left: var(--s-4);
+                line-height: 1.5;
+            }
+
+            .instructions-card li {
+                margin-bottom: var(--s-1);
+            }
+
+            /* Stack buttons vertically on very small screens */
+            .action-btns {
+                flex-direction: column;
+                gap: var(--s-2);
+            }
+
+            .btn {
+                padding: var(--s-3);
+                font-size: var(--fs-sm);
+            }
+        }
+
+        /* Very small screens (up to 360px) */
+        @media (max-width: 360px) {
+            .qr-core {
+                max-width: 220px;
+            }
+
+            .qr-image-box {
+                max-width: 200px;
+            }
+
+            .qr-timer__value {
+                font-size: 24px;
+            }
+
+            .stat-card__value {
+                font-size: var(--fs-xl);
+            }
+        }
+
+        /* Projector mode: extra high contrast */
+        @media (prefers-contrast: high) {
+            .qr-image-box {
+                border-width: 4px;
+            }
+
+            .countdown-ring__progress {
+                stroke-width: 10;
+            }
+        }
+
+        /* Landscape orientation handling */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: var(--s-2);
+            }
+
+            .qr-stage {
+                margin: var(--s-2) auto;
+            }
+
+            .qr-display {
+                padding: var(--s-4);
+            }
+
+            .qr-core {
+                max-width: 240px;
+                margin: var(--s-2) 0;
+            }
+
+            .qr-header h1 {
+                font-size: var(--fs-xl);
+                margin-bottom: var(--s-1);
+            }
+
+            .class-meta {
+                margin-bottom: var(--s-2);
             }
         }
 
@@ -642,24 +864,30 @@
                     <div class="stat-card__icon">
                         <i class="fas fa-users"></i>
                     </div>
-                    <div class="stat-card__label">Scans</div>
-                    <div class="stat-card__value live-counter" id="scanCount"><%= session.SUCCESSFUL_SCANS %></div>
+                    <div class="stat-card__content">
+                        <div class="stat-card__label">Scans</div>
+                        <div class="stat-card__value live-counter" id="scanCount"><%= session.SUCCESSFUL_SCANS %></div>
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card__icon">
                         <i class="fas fa-hourglass-end"></i>
                     </div>
-                    <div class="stat-card__label">Expires In</div>
-                    <div class="stat-card__value" id="expiresIn" style="font-size: var(--fs-xl);">--:--</div>
+                    <div class="stat-card__content">
+                        <div class="stat-card__label">Expires In</div>
+                        <div class="stat-card__value" id="expiresIn" style="font-size: var(--fs-xl);">--:--</div>
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card__icon">
                         <i class="fas fa-sync-alt"></i>
                     </div>
-                    <div class="stat-card__label">Rotation</div>
-                    <div class="stat-card__value"><%= session.QR_ROTATION_SECONDS %><span style="font-size: var(--fs-md); font-weight: 600; color: var(--muted);">s</span></div>
+                    <div class="stat-card__content">
+                        <div class="stat-card__label">Rotation</div>
+                        <div class="stat-card__value"><%= session.QR_ROTATION_SECONDS %><span style="font-size: var(--fs-md); font-weight: 600; color: var(--muted);">s</span></div>
+                    </div>
                 </div>
             </div>
 
