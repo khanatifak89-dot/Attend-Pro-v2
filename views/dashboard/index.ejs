@@ -11,75 +11,77 @@ const currentPage = 'dashboard';
 
 <main class="main-content">
     <div class="page-header">
-        <h1>Dashboard</h1>
-        <p>Welcome back, <%= user.FULLNAME %>!</p>
+        <div>
+            <h1>Dashboard</h1>
+            <p class="page-subtitle">Welcome back, <%= user.FULLNAME %>!</p>
+        </div>
     </div>
     
     <!-- Stats Cards -->
     <div class="stats-grid">
         <% if (['admin', 'principal'].includes(user.ROLE)) { %>
             <div class="stat-card">
-                <div class="stat-icon bg-primary">
+                <div class="stat-card__icon" style="background: var(--primary-bg); color: var(--primary);">
                     <i class="fas fa-users"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= totalUsers || 0 %></div>
-                    <div class="stat-label">Total Users</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Total Users</div>
+                    <div class="stat-card__value"><%= totalUsers || 0 %></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon bg-success">
+                <div class="stat-card__icon" style="background: var(--success-bg); color: var(--success);">
                     <i class="fas fa-chalkboard"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= totalClasses || 0 %></div>
-                    <div class="stat-label">Total Classes</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Total Classes</div>
+                    <div class="stat-card__value"><%= totalClasses || 0 %></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon bg-info">
+                <div class="stat-card__icon" style="background: var(--info-bg); color: var(--info);">
                     <i class="fas fa-user-graduate"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= totalStudents || 0 %></div>
-                    <div class="stat-label">Total Students</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Total Students</div>
+                    <div class="stat-card__value"><%= totalStudents || 0 %></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon bg-warning">
+                <div class="stat-card__icon" style="background: var(--warning-bg); color: var(--warning-ink);">
                     <i class="fas fa-calendar-check"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= todayAttendance || 0 %></div>
-                    <div class="stat-label">Today's Attendance</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Today's Attendance</div>
+                    <div class="stat-card__value"><%= todayAttendance || 0 %></div>
                 </div>
             </div>
         <% } else if (user.ROLE === 'teacher' || user.ROLE === 'hod') { %>
             <div class="stat-card">
-                <div class="stat-icon bg-primary">
+                <div class="stat-card__icon" style="background: var(--primary-bg); color: var(--primary);">
                     <i class="fas fa-chalkboard"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= typeof myClasses !== 'undefined' ? myClasses : (typeof departmentClasses !== 'undefined' ? departmentClasses : 0) %></div>
-                    <div class="stat-label">My Classes</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">My Classes</div>
+                    <div class="stat-card__value"><%= typeof myClasses !== 'undefined' ? myClasses : (typeof departmentClasses !== 'undefined' ? departmentClasses : 0) %></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon bg-success">
+                <div class="stat-card__icon" style="background: var(--success-bg); color: var(--success);">
                     <i class="fas fa-user-graduate"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= typeof myStudents !== 'undefined' ? myStudents : (typeof departmentStudents !== 'undefined' ? departmentStudents : 0) %></div>
-                    <div class="stat-label">Total Students</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Total Students</div>
+                    <div class="stat-card__value"><%= typeof myStudents !== 'undefined' ? myStudents : (typeof departmentStudents !== 'undefined' ? departmentStudents : 0) %></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon bg-info">
+                <div class="stat-card__icon" style="background: var(--info-bg); color: var(--info);">
                     <i class="fas fa-calendar-check"></i>
                 </div>
-                <div class="stat-content">
-                    <div class="stat-value"><%= todayAttendance || 0 %></div>
-                    <div class="stat-label">Today's Attendance</div>
+                <div class="stat-card__content">
+                    <div class="stat-card__label">Today's Attendance</div>
+                    <div class="stat-card__value"><%= todayAttendance || 0 %></div>
                 </div>
             </div>
         <% } %>
@@ -87,55 +89,78 @@ const currentPage = 'dashboard';
     
     <!-- Recent Activity -->
     <div class="dashboard-grid">
-        <div class="dashboard-card">
+        <div class="card">
             <div class="card-header">
                 <h3>Recent Classes</h3>
-                <a href="/class" class="btn btn-sm">View All</a>
+                <a href="/class" class="btn btn-ghost btn-sm">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
             <div class="card-body">
                 <% if (recentClasses && recentClasses.length > 0) { %>
                     <div class="list-group">
                         <% recentClasses.forEach(cls => { %>
                             <a href="/class/<%= cls.CLASS_ID %>" class="list-item">
-                                <div class="list-item-content">
-                                    <h4><%= cls.CLASSNAME %></h4>
-                                    <p><%= cls.SUBJECT %> • <%= cls.BRANCH %> • <%= cls.YEAR %></p>
+                                <div class="list-item__content">
+                                    <div class="list-item__title"><%= cls.CLASSNAME %></div>
+                                    <div class="list-item__meta">
+                                        <span class="badge"><%= cls.BRANCH %></span>
+                                        <span class="list-item__text"><%= cls.SUBJECT %></span>
+                                        <span class="list-item__text">•</span>
+                                        <span class="list-item__text"><%= cls.YEAR %></span>
+                                    </div>
                                 </div>
-                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-chevron-right list-item__icon"></i>
                             </a>
                         <% }) %>
                     </div>
                 <% } else { %>
                     <div class="empty-state">
-                        <i class="fas fa-inbox"></i>
-                        <p>No classes yet</p>
+                        <div class="empty-state__icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="empty-state__title">No classes yet</div>
+                        <div class="empty-state__text">Create your first class to get started</div>
+                        <% if (['admin', 'teacher', 'hod'].includes(user.ROLE)) { %>
+                            <a href="/class/create" class="btn btn-primary" style="margin-top: var(--s-4);">
+                                <i class="fas fa-plus"></i> Create Class
+                            </a>
+                        <% } %>
                     </div>
                 <% } %>
             </div>
         </div>
         
-        <div class="dashboard-card">
+        <div class="card">
             <div class="card-header">
                 <h3>Recent Announcements</h3>
-                <a href="/announcements" class="btn btn-sm">View All</a>
+                <a href="/announcements" class="btn btn-ghost btn-sm">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
             <div class="card-body">
                 <% if (recentAnnouncements && recentAnnouncements.length > 0) { %>
                     <div class="list-group">
                         <% recentAnnouncements.forEach(announcement => { %>
                             <a href="/announcements/<%= announcement.ANNOUNCEMENT_ID %>" class="list-item">
-                                <div class="list-item-content">
-                                    <h4><%= announcement.TITLE %></h4>
-                                    <p><%= announcement.CONTENT.substring(0, 100) %>...</p>
-                                    <small>By <%= announcement.creator.FULLNAME %></small>
+                                <div class="list-item__content">
+                                    <div class="list-item__title"><%= announcement.TITLE %></div>
+                                    <div class="list-item__text"><%= announcement.CONTENT.substring(0, 80) %><%= announcement.CONTENT.length > 80 ? '...' : '' %></div>
+                                    <div class="list-item__meta">
+                                        <span class="list-item__text">By <%= announcement.creator.FULLNAME %></span>
+                                    </div>
                                 </div>
+                                <i class="fas fa-chevron-right list-item__icon"></i>
                             </a>
                         <% }) %>
                     </div>
                 <% } else { %>
                     <div class="empty-state">
-                        <i class="fas fa-bullhorn"></i>
-                        <p>No announcements</p>
+                        <div class="empty-state__icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div class="empty-state__title">No announcements</div>
+                        <div class="empty-state__text">Check back later for updates</div>
                     </div>
                 <% } %>
             </div>
@@ -144,5 +169,197 @@ const currentPage = 'dashboard';
 </main>
 
 <%- include('../partials/footer') %>
+
+<style>
+/* Dashboard specific styles - responsive */
+.page-subtitle {
+    font-size: var(--fs-lg);
+    color: var(--muted);
+    margin-top: var(--s-2);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: var(--s-5);
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    transition: all var(--dur-fast) var(--ease-out);
+    box-shadow: var(--e1);
+}
+
+.stat-card:hover {
+    box-shadow: var(--e2);
+    transform: translateY(-2px);
+}
+
+.stat-card__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.stat-card__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.stat-card__label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--s-1);
+}
+
+.stat-card__value {
+    font-size: var(--fs-3xl);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: var(--s-5);
+}
+
+.list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    border-bottom: 1px solid var(--border);
+    transition: background var(--dur-fast) var(--ease-out);
+    text-decoration: none;
+    color: inherit;
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+
+.list-item:hover {
+    background: var(--bg);
+}
+
+.list-item__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.list-item__title {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: var(--s-1);
+}
+
+.list-item__text {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.list-item__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+    flex-wrap: wrap;
+}
+
+.list-item__icon {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: var(--s-3);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: var(--s-4);
+    }
+
+    .stat-card {
+        padding: var(--s-4);
+    }
+
+    .stat-card__icon {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+
+    .stat-card__value {
+        font-size: var(--fs-2xl);
+    }
+
+    .list-item {
+        padding: var(--s-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header h1 {
+        font-size: var(--fs-2xl);
+    }
+
+    .page-subtitle {
+        font-size: var(--fs-md);
+    }
+
+    .stat-card {
+        padding: var(--s-3);
+        gap: var(--s-3);
+    }
+
+    .stat-card__icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .stat-card__value {
+        font-size: var(--fs-xl);
+    }
+
+    .stat-card__label {
+        font-size: 10px;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s-2);
+    }
+
+    .list-item__meta {
+        font-size: var(--fs-xs);
+    }
+}
+</style>
 </body>
 </html>

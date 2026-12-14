@@ -9,100 +9,439 @@
     <div class="page-header">
         <div>
             <h1>My Classes</h1>
-            <p>Manage your classes and students</p>
+            <p class="page-subtitle">Manage your classes and students</p>
         </div>
         <div class="header-actions">
-            <a href="/dashboard" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Back to Dashboard
-            </a>
             <a href="/class/create" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Create Class
+                <i class="fas fa-plus"></i>
+                <span>Create Class</span>
             </a>
         </div>
     </div>
     
-    <div class="filters-bar">
-        <form method="GET" class="filters-form">
-            <input type="text" name="search" placeholder="Search classes..." value="<%= filters.search || '' %>">
-            <select name="branch">
-                <option value="">All Branches</option>
-                <option value="CSE" <%= filters.branch === 'CSE' ? 'selected' : '' %>>CSE</option>
-                <option value="ECE" <%= filters.branch === 'ECE' ? 'selected' : '' %>>ECE</option>
-                <option value="ME" <%= filters.branch === 'ME' ? 'selected' : '' %>>ME</option>
-            </select>
-            <select name="year">
-                <option value="">All Years</option>
-                <option value="1st Year" <%= filters.year === '1st Year' ? 'selected' : '' %>>1st Year</option>
-                <option value="2nd Year" <%= filters.year === '2nd Year' ? 'selected' : '' %>>2nd Year</option>
-                <option value="3rd Year" <%= filters.year === '3rd Year' ? 'selected' : '' %>>3rd Year</option>
-                <option value="4th Year" <%= filters.year === '4th Year' ? 'selected' : '' %>>4th Year</option>
-            </select>
-            <button type="submit" class="btn btn-secondary">Filter</button>
+    <!-- Filters -->
+    <div class="filter-bar">
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="Search classes..." 
+                    value="<%= filters.search || '' %>"
+                    class="form-input"
+                >
+            </div>
+            <div class="filter-group">
+                <select name="branch" class="form-select">
+                    <option value="">All Branches</option>
+                    <option value="CSE" <%= filters.branch === 'CSE' ? 'selected' : '' %>>CSE</option>
+                    <option value="ECE" <%= filters.branch === 'ECE' ? 'selected' : '' %>>ECE</option>
+                    <option value="ME" <%= filters.branch === 'ME' ? 'selected' : '' %>>ME</option>
+                    <option value="EE" <%= filters.branch === 'EE' ? 'selected' : '' %>>EE</option>
+                    <option value="IT" <%= filters.branch === 'IT' ? 'selected' : '' %>>IT</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="year" class="form-select">
+                    <option value="">All Years</option>
+                    <option value="1st Year" <%= filters.year === '1st Year' ? 'selected' : '' %>>1st Year</option>
+                    <option value="2nd Year" <%= filters.year === '2nd Year' ? 'selected' : '' %>>2nd Year</option>
+                    <option value="3rd Year" <%= filters.year === '3rd Year' ? 'selected' : '' %>>3rd Year</option>
+                    <option value="4th Year" <%= filters.year === '4th Year' ? 'selected' : '' %>>4th Year</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">
+                <i class="fas fa-filter"></i>
+                <span>Filter</span>
+            </button>
         </form>
     </div>
     
+    <!-- Classes Grid -->
     <div class="classes-grid">
         <% if (classes && classes.length > 0) { %>
             <% classes.forEach(cls => { %>
                 <div class="class-card">
-                    <div class="class-card-header">
-                        <h3><%= cls.CLASSNAME %></h3>
-                        <div class="class-actions">
-                            <button class="btn-icon delete-class-btn" data-class-id="<%= cls.CLASS_ID %>">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                    <div class="class-card__header">
+                        <div class="class-card__title-group">
+                            <h3 class="class-card__title"><%= cls.CLASSNAME %></h3>
+                            <span class="badge badge-primary"><%= cls.BRANCH %></span>
+                        </div>
+                        <button 
+                            class="btn-icon btn-icon--danger" 
+                            onclick="deleteClass(<%= cls.CLASS_ID %>)"
+                            aria-label="Delete class"
+                        >
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="class-card__body">
+                        <div class="class-info-grid">
+                            <div class="class-info">
+                                <i class="fas fa-book"></i>
+                                <span><%= cls.SUBJECT %></span>
+                            </div>
+                            <div class="class-info">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span><%= cls.YEAR %></span>
+                            </div>
+                            <div class="class-info">
+                                <i class="fas fa-clock"></i>
+                                <span><%= cls.CLASSTIME %></span>
+                            </div>
+                            <div class="class-info">
+                                <i class="fas fa-users"></i>
+                                <span><%= cls.studentCount || 0 %> Students</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="class-card-body">
-                        <div class="class-info">
-                            <i class="fas fa-book"></i>
-                            <span><%= cls.SUBJECT %></span>
-                        </div>
-                        <div class="class-info">
-                            <i class="fas fa-code-branch"></i>
-                            <span><%= cls.BRANCH %> - <%= cls.YEAR %></span>
-                        </div>
-                        <div class="class-info">
-                            <i class="fas fa-clock"></i>
-                            <span><%= cls.CLASSTIME %></span>
-                        </div>
-                        <div class="class-info">
-                            <i class="fas fa-users"></i>
-                            <span><%= cls.studentCount %> Students</span>
-                        </div>
-                    </div>
-                    <div class="class-card-footer">
-                        <a href="/class/<%= cls.CLASS_ID %>" class="btn btn-sm btn-primary">View Details</a>
-                        <button class="btn btn-sm btn-success start-qr-btn" data-class-id="<%= cls.CLASS_ID %>">
-                            <i class="fas fa-qrcode"></i> Start QR
+                    
+                    <div class="class-card__footer">
+                        <a href="/class/<%= cls.CLASS_ID %>" class="btn btn-ghost btn-sm">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Details</span>
+                        </a>
+                        <button 
+                            class="btn btn-primary btn-sm" 
+                            onclick="startQRSession(<%= cls.CLASS_ID %>)"
+                        >
+                            <i class="fas fa-qrcode"></i>
+                            <span>Start QR</span>
                         </button>
                     </div>
                 </div>
             <% }) %>
         <% } else { %>
             <div class="empty-state-large">
-                <i class="fas fa-chalkboard"></i>
-                <h3>No classes found</h3>
-                <p>Create your first class to get started</p>
-                <a href="/class/create" class="btn btn-primary">Create Class</a>
+                <div class="empty-state__icon">
+                    <i class="fas fa-chalkboard"></i>
+                </div>
+                <h3 class="empty-state__title">No classes found</h3>
+                <p class="empty-state__text">
+                    <% if (filters.search || filters.branch || filters.year) { %>
+                        Try adjusting your filters or search terms
+                    <% } else { %>
+                        Create your first class to get started
+                    <% } %>
+                </p>
+                <div class="empty-state__actions">
+                    <% if (filters.search || filters.branch || filters.year) { %>
+                        <a href="/class" class="btn btn-secondary">Clear Filters</a>
+                    <% } %>
+                    <a href="/class/create" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create Class
+                    </a>
+                </div>
             </div>
         <% } %>
     </div>
 </main>
+
 <%- include('../partials/footer') %>
+
+<style>
+/* Classes page specific styles - fully responsive */
+.page-subtitle {
+    font-size: var(--fs-lg);
+    color: var(--muted);
+    margin-top: var(--s-2);
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+}
+
+.filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: var(--s-4);
+    margin-bottom: var(--s-5);
+    box-shadow: var(--e1);
+}
+
+.filter-form {
+    display: flex;
+    gap: var(--s-3);
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-form .btn {
+    white-space: nowrap;
+}
+
+.classes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--s-5);
+}
+
+.class-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    transition: all var(--dur-fast) var(--ease-out);
+    box-shadow: var(--e1);
+    display: flex;
+    flex-direction: column;
+}
+
+.class-card:hover {
+    box-shadow: var(--e2);
+    transform: translateY(-2px);
+}
+
+.class-card__header {
+    padding: var(--s-5);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s-3);
+}
+
+.class-card__title-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.class-card__title {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 var(--s-2) 0;
+    line-height: 1.3;
+}
+
+.class-card__body {
+    padding: var(--s-5);
+    flex: 1;
+}
+
+.class-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-3);
+}
+
+.class-info {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+}
+
+.class-info i {
+    color: var(--primary);
+    width: 16px;
+    flex-shrink: 0;
+}
+
+.class-card__footer {
+    padding: var(--s-4);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: var(--s-2);
+    background: var(--bg);
+}
+
+.class-card__footer .btn {
+    flex: 1;
+}
+
+.btn-icon--danger {
+    color: var(--danger);
+}
+
+.btn-icon--danger:hover {
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+}
+
+.empty-state-large {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--s-8) var(--s-5);
+}
+
+.empty-state__icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--s-4);
+    background: var(--bg);
+    border-radius: var(--r-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: var(--muted);
+}
+
+.empty-state__title {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 var(--s-2) 0;
+}
+
+.empty-state__text {
+    font-size: var(--fs-md);
+    color: var(--muted);
+    margin: 0 0 var(--s-5) 0;
+}
+
+.empty-state__actions {
+    display: flex;
+    gap: var(--s-3);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1024px) {
+    .classes-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: var(--s-4);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s-4);
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions .btn {
+        flex: 1;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        gap: var(--s-3);
+    }
+
+    .filter-group {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filter-form .btn {
+        width: 100%;
+    }
+
+    .classes-grid {
+        grid-template-columns: 1fr;
+        gap: var(--s-4);
+    }
+
+    .class-info-grid {
+        grid-template-columns: 1fr;
+        gap: var(--s-2);
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header h1 {
+        font-size: var(--fs-2xl);
+    }
+
+    .page-subtitle {
+        font-size: var(--fs-md);
+    }
+
+    .filter-bar {
+        padding: var(--s-3);
+    }
+
+    .class-card__header {
+        padding: var(--s-4);
+    }
+
+    .class-card__title {
+        font-size: var(--fs-md);
+    }
+
+    .class-card__body {
+        padding: var(--s-4);
+    }
+
+    .class-card__footer {
+        padding: var(--s-3);
+        flex-direction: column;
+    }
+
+    .class-card__footer .btn {
+        width: 100%;
+    }
+
+    .empty-state__icon {
+        width: 64px;
+        height: 64px;
+        font-size: 28px;
+    }
+
+    .empty-state__title {
+        font-size: var(--fs-xl);
+    }
+
+    .empty-state__actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .empty-state__actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
 <script>
 async function deleteClass(classId) {
     if (!confirm('Are you sure? This will delete all students and attendance records.')) return;
+    
     try {
-        const res = await fetch(`/class/${classId}`, { method: 'DELETE' });
+        const res = await fetch(`/class/${classId}`, { 
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
         const data = await res.json();
+        
         if (data.success) {
-            location.reload();
+            // Smooth fade out animation
+            const card = event.target.closest('.class-card');
+            if (card) {
+                card.style.transition = 'all 0.3s ease-out';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.9)';
+                setTimeout(() => location.reload(), 300);
+            } else {
+                location.reload();
+            }
         } else {
-            alert('Error: ' + (data.message || 'Failed to delete'));
+            alert('Error: ' + (data.message || 'Failed to delete class'));
         }
     } catch (err) {
-        alert('Failed: ' + err.message);
+        console.error('Delete error:', err);
+        alert('Failed to delete class: ' + err.message);
     }
 }
 
@@ -110,13 +449,19 @@ async function startQRSession(classId) {
     const duration = prompt('Enter session duration in minutes (default: 60):', '60');
     if (!duration) return;
     
+    const durationInt = parseInt(duration);
+    if (isNaN(durationInt) || durationInt < 5 || durationInt > 180) {
+        alert('Please enter a valid duration between 5 and 180 minutes');
+        return;
+    }
+    
     try {
         const response = await fetch('/qr-attendance/session/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 classId: parseInt(classId),
-                duration: parseInt(duration)
+                duration: durationInt
             })
         });
         
@@ -128,7 +473,7 @@ async function startQRSession(classId) {
             alert('Error: ' + (result.message || 'Failed to start session'));
         }
     } catch (error) {
-        console.error('Error:', error);
+        console.error('Start session error:', error);
         alert('Failed to start session: ' + error.message);
     }
 }
