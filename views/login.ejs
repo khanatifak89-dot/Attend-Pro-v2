@@ -187,12 +187,15 @@
                 if (authCard && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
                     authCard.animate([
                         { transform: 'translateX(0)' },
-                        { transform: 'translateX(-4px)' },
-                        { transform: 'translateX(4px)' },
-                        { transform: 'translateX(-4px)' },
+                        { transform: 'translateX(-12px)' },
+                        { transform: 'translateX(12px)' },
+                        { transform: 'translateX(-12px)' },
+                        { transform: 'translateX(12px)' },
+                        { transform: 'translateX(-8px)' },
+                        { transform: 'translateX(8px)' },
                         { transform: 'translateX(0)' }
                     ], {
-                        duration: 160,
+                        duration: 400,
                         easing: 'ease-in-out'
                     });
                 }
@@ -200,7 +203,7 @@
                 // Re-focus username field
                 const usernameInput = document.getElementById('username');
                 if (usernameInput) {
-                    setTimeout(() => usernameInput.focus(), 180);
+                    setTimeout(() => usernameInput.focus(), 420);
                 }
             <% } %>
             

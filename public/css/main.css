@@ -290,7 +290,7 @@ img {
     align-items: center;
     gap: var(--s-2);
 }
-}
+
 .navbar-btn {
     position: relative;
     width: 40px;
@@ -329,16 +329,31 @@ img {
     border-radius: var(--r-pill);
     border: 2px solid var(--surface);
 }
+
+.navbar-item {
+    position: relative;
+}
+
 .user-btn {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    border-radius: var(--border-radius);
+    gap: var(--s-2);
+    height: 40px;
+    padding: 0 var(--s-2);
+    background: none;
+    border: none;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
 }
+
+.user-btn:hover {
+    background: rgba(15, 118, 110, 0.08);
+}
+
 .user-avatar {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--primary);
     color: white;
@@ -346,6 +361,19 @@ img {
     align-items: center;
     justify-content: center;
     font-weight: 600;
+    font-size: var(--fs-sm);
+    flex-shrink: 0;
+}
+
+.user-name {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.user-btn i.fa-chevron-down {
+    font-size: 10px;
+    color: var(--muted);
 }
 
 /* ===== SIDEBAR ===== */

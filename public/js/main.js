@@ -30,9 +30,55 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Sidebar Toggle
-document.getElementById('sidebarToggle')?.addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('collapsed');
-});
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebar = document.getElementById('sidebar');
+
+if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('show');
+        
+        // Update aria-expanded
+        const isExpanded = sidebar.classList.contains('show');
+        sidebarToggle.setAttribute('aria-expanded', isExpanded);
+        
+        // Create/toggle scrim for mobile
+        let scrim = document.querySelector('.sidebar-scrim');
+        if (!scrim) {
+            scrim = document.createElement('div');
+            scrim.className = 'sidebar-scrim';
+            document.body.appendChild(scrim);
+            
+            // Close sidebar when clicking scrim
+            scrim.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                scrim.classList.remove('show');
+                sidebarToggle.setAttribute('aria-expanded', 'false');
+            });
+        }
+        
+        scrim.classList.toggle('show');
+    });
+    
+    // Close sidebar on route change (mobile)
+    window.addEventListener('popstate', function() {
+        if (sidebar.classList.contains('show')) {
+            sidebar.classList.remove('show');
+            const scrim = document.querySelector('.sidebar-scrim');
+            if (scrim) scrim.classList.remove('show');
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+    
+    // Close sidebar on Esc key (mobile)
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+            sidebar.classList.remove('show');
+            const scrim = document.querySelector('.sidebar-scrim');
+            if (scrim) scrim.classList.remove('show');
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
 
 // Theme Toggle
 function toggleTheme() {
@@ -41,6 +87,13 @@ function toggleTheme() {
     const isDark = document.body.classList.contains('dark-theme');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     console.log('Theme set to:', isDark ? 'dark' : 'light');
+    
+    updateThemeUI();
+}
+
+// Update theme UI elements
+function updateThemeUI() {
+    const isDark = document.body.classList.contains('dark-theme');
     
     // Update dark mode toggle if on settings page
     const darkModeToggle = document.getElementById('darkModeToggle');
@@ -80,19 +133,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (shouldBeDark) {
         document.body.classList.add('dark-theme');
         console.log('Dark theme applied');
-        
-        // Update toggle if on settings page
-        const darkModeToggle = document.getElementById('darkModeToggle');
-        if (darkModeToggle) {
-            darkModeToggle.checked = true;
-        }
-        
-        // Update navbar button
-        const darkModeBtn = document.querySelector('.dropdown-item[onclick="toggleTheme()"]');
-        if (darkModeBtn) {
-            darkModeBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
-        }
     }
+    
+    // Update UI elements
+    updateThemeUI();
 });
 
 // Dropdown Menus
