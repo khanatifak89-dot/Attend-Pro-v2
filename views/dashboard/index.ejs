@@ -266,18 +266,26 @@ const currentPage = 'dashboard';
     align-items: center;
     gap: var(--s-3);
     padding: var(--s-4);
-    border-bottom: 1px solid var(--border);
-    transition: background var(--dur-fast) var(--ease-out);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all var(--dur-fast) var(--ease-out);
     text-decoration: none;
     color: inherit;
+    background: transparent;
+    border-radius: var(--r-md);
+    margin-bottom: var(--s-2);
 }
 
 .list-item:last-child {
     border-bottom: none;
+    margin-bottom: 0;
 }
 
 .list-item:hover {
-    background: var(--bg);
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(11, 31, 42, 0.08);
 }
 
 .list-item__content {
