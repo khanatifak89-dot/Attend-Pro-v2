@@ -3,397 +3,604 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rotating QR Code - <%= classDetail.CLASSNAME %></title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>QR Attendance - <%= classDetail.CLASSNAME %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/main.css">
     <style>
-        body {
+        /* ====================
+           PHASE 3: LIVE QR SCREEN
+           Projector-optimized, countdown ring, live scan counter
+           ==================== */
+        
+        * {
             margin: 0;
             padding: 0;
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--surface-glass);
+            color: var(--ink);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .qr-container {
-            background: white;
-            border-radius: 24px;
-            padding: 48px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 600px;
-            width: 90%;
-            text-align: center;
-            animation: slideUp 0.5s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .qr-header {
-            margin-bottom: 32px;
-        }
-
-        .qr-header h1 {
-            font-size: 28px;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .qr-header .class-info {
-            color: #666;
-            font-size: 16px;
-            margin-bottom: 16px;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: #d4edda;
-            color: #155724;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .status-badge.expired {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .pulse {
-            width: 8px;
-            height: 8px;
-            background: #28a745;
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.3;
-            }
-        }
-
-        .qr-code-wrapper {
-            background: #f8f9fa;
-            border-radius: 20px;
-            padding: 32px;
-            margin: 24px 0;
+            padding: var(--s-4);
             position: relative;
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
 
-        .qr-code-wrapper::before {
+        /* Mesh gradient background - projector safe */
+        body::before {
             content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(45deg, rgba(102,126,234,0.1) 25%, transparent 25%, transparent 75%, rgba(102,126,234,0.1) 75%, rgba(102,126,234,0.1)), 
-                        linear-gradient(45deg, rgba(102,126,234,0.1) 25%, transparent 25%, transparent 75%, rgba(102,126,234,0.1) 75%, rgba(102,126,234,0.1));
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, var(--teal-500) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, var(--teal-700) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, var(--teal-400) 0%, transparent 60%);
+            opacity: 0.08;
+            z-index: 0;
             pointer-events: none;
         }
 
-        #qrCodeImage {
-            display: block;
-            margin: 0 auto;
-            width: 100%;
-            max-width: 350px;
-            height: auto;
-            border: 4px solid white;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            transition: transform 0.3s ease;
+        .qr-stage {
             position: relative;
             z-index: 1;
-        }
-
-        #qrCodeImage:hover {
-            transform: scale(1.02);
-        }
-
-        .timer-section {
-            margin: 24px 0;
-            padding: 20px;
-            background: #fff3cd;
-            border-radius: 12px;
-            border: 2px solid #ffc107;
-        }
-
-        .timer-label {
-            font-size: 14px;
-            color: #856404;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .timer-value {
-            font-size: 48px;
-            font-weight: 700;
-            color: #856404;
-            font-family: 'Courier New', monospace;
-            letter-spacing: 2px;
-        }
-
-        .timer-subtext {
-            font-size: 12px;
-            color: #856404;
-            margin-top: 4px;
-        }
-
-        .info-grid {
+            width: 100%;
+            max-width: 1400px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 16px;
-            margin: 24px 0;
+            grid-template-columns: 1fr 400px;
+            gap: var(--s-6);
+            align-items: start;
         }
 
-        .info-card {
-            background: #f8f9fa;
-            padding: 16px;
-            border-radius: 12px;
-            border: 2px solid #e9ecef;
-        }
-
-        .info-card-label {
-            font-size: 12px;
-            color: #666;
-            font-weight: 600;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-
-        .info-card-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: #333;
-        }
-
-        .info-card-icon {
-            font-size: 32px;
-            color: #0F766E;
-            margin-bottom: 8px;
-        }
-
-        .instructions {
-            background: #e7f3ff;
-            border: 2px solid #0066cc;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 24px 0;
-            text-align: left;
-        }
-
-        .instructions h3 {
-            color: #0066cc;
-            margin: 0 0 12px 0;
-            font-size: 16px;
+        /* ====================
+           LEFT: QR DISPLAY
+           ==================== */
+        
+        .qr-display {
+            background: var(--surface);
+            border-radius: var(--r-2xl);
+            padding: var(--s-8);
+            box-shadow: var(--e3);
+            border: 1px solid var(--border);
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: var(--s-6);
+            min-height: 700px;
         }
 
-        .instructions ol {
-            margin: 0;
-            padding-left: 20px;
-            color: #004080;
+        .qr-header {
+            text-align: center;
+            width: 100%;
         }
 
-        .instructions li {
-            margin-bottom: 8px;
-            font-size: 14px;
+        .qr-header h1 {
+            font-size: var(--fs-3xl);
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: var(--s-2);
+            letter-spacing: -0.02em;
         }
 
-        .action-buttons {
-            display: flex;
-            gap: 12px;
-            margin-top: 24px;
+        .class-meta {
+            font-size: var(--fs-lg);
+            color: var(--muted);
+            margin-bottom: var(--s-3);
         }
 
-        .btn {
-            flex: 1;
-            padding: 14px 24px;
-            border: none;
-            border-radius: 12px;
+        .class-meta strong {
+            color: var(--ink);
             font-weight: 600;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-2);
+            padding: var(--s-2) var(--s-4);
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-radius: var(--r-full);
+            font-size: var(--fs-sm);
+            font-weight: 600;
+            border: 1px solid var(--success-border);
+        }
+
+        .status-pill.expired {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-color: var(--error-border);
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: pulse 2s var(--ease-in-out) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.9); }
+        }
+
+        /* ====================
+           QR CODE WITH COUNTDOWN RING
+           ==================== */
+        
+        .qr-core {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            margin: var(--s-6) 0;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);
-            color: white;
+        /* Countdown ring - SVG circle */
+        .countdown-ring {
+            position: absolute;
+            inset: 0;
+            transform: rotate(-90deg);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        .countdown-ring__circle {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
         }
 
-        .btn-danger {
-            background: #dc3545;
-            color: white;
+        .countdown-ring__progress {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 1256; /* 2 * PI * 200 */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset var(--dur-base) linear;
+            filter: drop-shadow(0 0 8px var(--primary-glow));
         }
 
-        .btn-danger:hover {
-            background: #c82333;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
-        }
-
-        .btn-outline {
+        /* QR image container */
+        .qr-image-box {
+            position: relative;
+            width: 80%;
+            aspect-ratio: 1;
             background: white;
-            border: 2px solid #0F766E;
-            color: #0F766E;
+            border-radius: var(--r-xl);
+            padding: var(--s-4);
+            box-shadow: var(--e2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--border);
         }
 
-        .btn-outline:hover {
-            background: #0F766E;
-            color: white;
+        #qrCodeImage {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: var(--r-md);
+            transition: opacity var(--dur-fast) var(--ease-out);
         }
 
-        .loading {
-            display: none;
-            text-align: center;
-            margin: 24px 0;
+        #qrCodeImage.loading {
+            opacity: 0.3;
         }
 
-        .loading.active {
-            display: block;
+        .qr-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--r-xl);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--dur-fast) var(--ease-out);
         }
 
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #0F766E;
-            border-radius: 50%;
+        .qr-loading.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .qr-spinner {
             width: 40px;
             height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
 
-        @media (max-width: 768px) {
-            .qr-container {
-                padding: 24px;
+        /* Timer display below QR */
+        .qr-timer {
+            text-align: center;
+            padding: var(--s-4);
+            background: var(--warning-bg);
+            border: 2px solid var(--warning-border);
+            border-radius: var(--r-lg);
+            min-width: 200px;
+        }
+
+        .qr-timer__label {
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            color: var(--warning-text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--s-1);
+        }
+
+        .qr-timer__value {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--warning-text);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .qr-timer__sub {
+            font-size: var(--fs-xs);
+            color: var(--warning-text);
+            margin-top: var(--s-1);
+            opacity: 0.8;
+        }
+
+        /* ====================
+           RIGHT: INFO PANEL
+           ==================== */
+        
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--s-4);
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            gap: var(--s-4);
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: var(--s-5);
+            box-shadow: var(--e1);
+            transition: all var(--dur-fast) var(--ease-out);
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--e2);
+            transform: translateY(-2px);
+        }
+
+        .stat-card__icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--r-md);
+            background: var(--primary-bg);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: var(--s-3);
+        }
+
+        .stat-card__label {
+            font-size: var(--fs-xs);
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--s-1);
+        }
+
+        .stat-card__value {
+            font-size: var(--fs-3xl);
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Live scan counter with animation */
+        .stat-card__value.live-counter {
+            position: relative;
+        }
+
+        .stat-card__value.live-counter.bump {
+            animation: bump 400ms var(--ease-spring);
+        }
+
+        @keyframes bump {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.15); }
+            60% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        /* Instructions card */
+        .instructions-card {
+            background: var(--info-bg);
+            border: 2px solid var(--info-border);
+            border-radius: var(--r-lg);
+            padding: var(--s-5);
+        }
+
+        .instructions-card h3 {
+            font-size: var(--fs-md);
+            font-weight: 700;
+            color: var(--info-text);
+            margin-bottom: var(--s-3);
+            display: flex;
+            align-items: center;
+            gap: var(--s-2);
+        }
+
+        .instructions-card ol {
+            margin: 0;
+            padding-left: var(--s-5);
+            color: var(--info-text);
+            font-size: var(--fs-sm);
+            line-height: 1.6;
+        }
+
+        .instructions-card li {
+            margin-bottom: var(--s-2);
+        }
+
+        .instructions-card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .instructions-card strong {
+            font-weight: 600;
+        }
+
+        /* Action buttons */
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: var(--s-3);
+        }
+
+        .btn {
+            padding: var(--s-3) var(--s-4);
+            border-radius: var(--r-md);
+            font-weight: 600;
+            font-size: var(--fs-md);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--s-2);
+            transition: all var(--dur-fast) var(--ease-out);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--e1);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: var(--e2);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+            box-shadow: var(--e1);
+        }
+
+        .btn-danger:hover {
+            background: var(--error-hover);
+            box-shadow: var(--e2);
+            transform: translateY(-1px);
+        }
+
+        /* ====================
+           RESPONSIVE
+           ==================== */
+        
+        @media (max-width: 1024px) {
+            .qr-stage {
+                grid-template-columns: 1fr;
+                max-width: 600px;
+            }
+
+            .info-panel {
+                order: -1;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: var(--s-2);
+            }
+
+            .qr-display {
+                padding: var(--s-5);
+                min-height: auto;
             }
 
             .qr-header h1 {
-                font-size: 22px;
+                font-size: var(--fs-2xl);
             }
 
-            .timer-value {
+            .class-meta {
+                font-size: var(--fs-md);
+            }
+
+            .qr-core {
+                max-width: 320px;
+            }
+
+            .countdown-ring__circle,
+            .countdown-ring__progress {
+                stroke-width: 6;
+            }
+
+            .qr-timer__value {
                 font-size: 36px;
             }
 
-            .action-buttons {
-                flex-direction: column;
+            .stat-card__value {
+                font-size: var(--fs-2xl);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Projector mode: extra high contrast */
+        @media (prefers-contrast: high) {
+            .qr-image-box {
+                border-width: 4px;
+            }
+
+            .countdown-ring__progress {
+                stroke-width: 10;
             }
         }
     </style>
 </head>
 <body>
-    <div class="qr-container">
-        <div class="qr-header">
-            <h1><i class="fas fa-qrcode"></i> Rotating QR Code Attendance</h1>
-            <div class="class-info">
-                <strong><%= classDetail.CLASSNAME %></strong> - <%= classDetail.SUBJECT %>
+    <div class="qr-stage">
+        <!-- LEFT: QR CODE DISPLAY -->
+        <div class="qr-display">
+            <div class="qr-header">
+                <h1><i class="fas fa-qrcode"></i> QR Attendance</h1>
+                <div class="class-meta">
+                    <strong><%= classDetail.CLASSNAME %></strong> • <%= classDetail.SUBJECT %>
+                </div>
+                <div class="status-pill" id="statusPill">
+                    <span class="status-pulse"></span>
+                    <span>Active Session</span>
+                </div>
             </div>
-            <div class="status-badge" id="statusBadge">
-                <span class="pulse"></span>
-                <span>Active Session</span>
+
+            <!-- QR CODE WITH COUNTDOWN RING -->
+            <div class="qr-core">
+                <!-- SVG Countdown Ring -->
+                <svg class="countdown-ring" viewBox="0 0 400 400">
+                    <circle class="countdown-ring__circle" cx="200" cy="200" r="195" />
+                    <circle class="countdown-ring__progress" id="countdownProgress" cx="200" cy="200" r="195" />
+                </svg>
+
+                <!-- QR Image -->
+                <div class="qr-image-box">
+                    <img id="qrCodeImage" src="" alt="QR Code">
+                    <div class="qr-loading active" id="loadingSpinner">
+                        <div class="qr-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIMER -->
+            <div class="qr-timer">
+                <div class="qr-timer__label">Refreshes In</div>
+                <div class="qr-timer__value" id="countdown"><%= session.QR_ROTATION_SECONDS %></div>
+                <div class="qr-timer__sub">New QR every <%= session.QR_ROTATION_SECONDS %>s</div>
             </div>
         </div>
 
-        <div class="qr-code-wrapper">
-            <img id="qrCodeImage" src="" alt="QR Code Loading...">
-            <div class="loading active" id="loadingSpinner">
-                <div class="spinner"></div>
-            </div>
-        </div>
+        <!-- RIGHT: INFO PANEL -->
+        <div class="info-panel">
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card__icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-card__label">Scans</div>
+                    <div class="stat-card__value live-counter" id="scanCount"><%= session.SUCCESSFUL_SCANS %></div>
+                </div>
 
-        <div class="timer-section">
-            <div class="timer-label">QR CODE REFRESHES IN</div>
-            <div class="timer-value" id="countdown">10</div>
-            <div class="timer-subtext">New QR code every <%= session.QR_ROTATION_SECONDS %> seconds</div>
-        </div>
+                <div class="stat-card">
+                    <div class="stat-card__icon">
+                        <i class="fas fa-hourglass-end"></i>
+                    </div>
+                    <div class="stat-card__label">Expires In</div>
+                    <div class="stat-card__value" id="expiresIn" style="font-size: var(--fs-xl);">--:--</div>
+                </div>
 
-        <div class="info-grid">
-            <div class="info-card">
-                <div class="info-card-icon"><i class="fas fa-clock"></i></div>
-                <div class="info-card-label">Rotation</div>
-                <div class="info-card-value"><%= session.QR_ROTATION_SECONDS %>s</div>
+                <div class="stat-card">
+                    <div class="stat-card__icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <div class="stat-card__label">Rotation</div>
+                    <div class="stat-card__value"><%= session.QR_ROTATION_SECONDS %><span style="font-size: var(--fs-md); font-weight: 600; color: var(--muted);">s</span></div>
+                </div>
             </div>
-            <div class="info-card">
-                <div class="info-card-icon"><i class="fas fa-users"></i></div>
-                <div class="info-card-label">Scans</div>
-                <div class="info-card-value" id="scanCount"><%= session.SUCCESSFUL_SCANS %></div>
-            </div>
-            <div class="info-card">
-                <div class="info-card-icon"><i class="fas fa-hourglass-end"></i></div>
-                <div class="info-card-label">Expires</div>
-                <div class="info-card-value" id="expiresIn">-</div>
-            </div>
-        </div>
 
-        <div class="instructions">
-            <h3><i class="fas fa-info-circle"></i> Instructions for Students</h3>
-            <ol>
-                <li>Open your phone camera or QR scanner app</li>
-                <li>Point camera at the QR code above</li>
-                <li>Tap the notification to open the link</li>
-                <li>Your attendance will be marked automatically</li>
-                <li><strong>Note:</strong> QR code changes every <%= session.QR_ROTATION_SECONDS %> seconds - scan the latest one!</li>
-            </ol>
-        </div>
+            <!-- INSTRUCTIONS -->
+            <div class="instructions-card">
+                <h3>
+                    <i class="fas fa-info-circle"></i>
+                    Student Instructions
+                </h3>
+                <ol>
+                    <li>Open your phone camera or QR scanner</li>
+                    <li>Point camera at the QR code</li>
+                    <li>Tap the link to mark attendance</li>
+                    <li><strong>Note:</strong> QR changes every <%= session.QR_ROTATION_SECONDS %>s - scan the latest!</li>
+                </ol>
+            </div>
 
-        <div class="action-buttons">
-            <button id="fullscreenBtn" class="btn btn-primary">
-                <i class="fas fa-expand"></i> Fullscreen
-            </button>
-            <button id="endSessionBtn" class="btn btn-danger">
-                <i class="fas fa-stop-circle"></i> End Session
-            </button>
+            <!-- ACTIONS -->
+            <div class="action-btns">
+                <button id="fullscreenBtn" class="btn btn-primary">
+                    <i class="fas fa-expand"></i>
+                    <span>Fullscreen</span>
+                </button>
+                <button id="endSessionBtn" class="btn btn-danger">
+                    <i class="fas fa-stop-circle"></i>
+                    <span>End Session</span>
+                </button>
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <script>
+        'use strict';
+
         const sessionId = <%= session.SESSION_ID %>;
         const rotationSeconds = <%= session.QR_ROTATION_SECONDS %>;
-        const scanUrl = '<%= scanUrl %>';
         const expiresAt = new Date('<%= session.EXPIRES_AT %>');
         const classId = <%= classDetail.CLASS_ID %>;
         
@@ -402,165 +609,150 @@
         let refreshInterval = null;
         let expiresInterval = null;
         let countdown = rotationSeconds;
+        let lastScanCount = <%= session.SUCCESSFUL_SCANS %>;
 
-        // Check if QRCode library loaded
-        if (typeof QRCode === 'undefined') {
-            console.error('QRCode library failed to load!');
-            document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">QR library failed to load. Please refresh the page.</p>';
-        }
+        const qrImage = document.getElementById('qrCodeImage');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const countdownEl = document.getElementById('countdown');
+        const countdownProgress = document.getElementById('countdownProgress');
+        const scanCountEl = document.getElementById('scanCount');
+        const expiresInEl = document.getElementById('expiresIn');
+        const statusPill = document.getElementById('statusPill');
 
-        // Toggle fullscreen
-        function toggleFullscreen() {
+        // SVG circle circumference: 2 * PI * radius = 2 * 3.14159 * 195 ≈ 1225
+        const CIRCLE_CIRCUMFERENCE = 1225;
+
+        // Fullscreen toggle
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {
-                    console.error('Error attempting to enable fullscreen:', err);
-                });
+                document.documentElement.requestFullscreen().catch(console.error);
             } else {
                 document.exitFullscreen();
             }
-        }
+        });
 
         // End session
-        async function endSession() {
-            if (!confirm('Are you sure you want to end this attendance session?')) {
-                return;
-            }
+        document.getElementById('endSessionBtn').addEventListener('click', async () => {
+            if (!confirm('End this attendance session?')) return;
 
             try {
-                const response = await fetch(`/qr-attendance/session/${sessionId}/end`, {
+                const res = await fetch(`/qr-attendance/session/${sessionId}/end`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
+                    headers: { 'Content-Type': 'application/json' }
                 });
-
-                const data = await response.json();
+                const data = await res.json();
 
                 if (data.success) {
-                    alert(`Session ended successfully!\n\nTotal Scans: ${data.statistics.totalScans}\nSuccessful: ${data.statistics.successfulScans}\nFailed: ${data.statistics.failedScans}`);
+                    alert(`Session ended!\n\nTotal: ${data.statistics.totalScans}\nSuccess: ${data.statistics.successfulScans}\nFailed: ${data.statistics.failedScans}`);
                     window.location.href = `/class/${classId}`;
                 } else {
                     alert('Failed to end session: ' + data.message);
                 }
-            } catch (error) {
-                console.error('Error ending session:', error);
+            } catch (err) {
+                console.error('Error ending session:', err);
                 alert('Failed to end session. Please try again.');
-            }
-        }
-
-        // Attach event listeners to buttons
-        document.addEventListener('DOMContentLoaded', function() {
-            const fullscreenBtn = document.getElementById('fullscreenBtn');
-            const endSessionBtn = document.getElementById('endSessionBtn');
-
-            if (fullscreenBtn) {
-                fullscreenBtn.addEventListener('click', toggleFullscreen);
-            }
-
-            if (endSessionBtn) {
-                endSessionBtn.addEventListener('click', endSession);
             }
         });
 
-        // Generate QR code from token (use server-generated QR if available)
+        // Generate QR code
         async function generateQRCode(token, qrDataUrl = null) {
-            // If server already generated QR, use it
             if (qrDataUrl) {
-                document.getElementById('qrCodeImage').src = qrDataUrl;
-                document.getElementById('loadingSpinner').classList.remove('active');
-                console.log('Using server-generated QR code');
+                qrImage.src = qrDataUrl;
+                loadingSpinner.classList.remove('active');
+                qrImage.classList.remove('loading');
                 return;
             }
 
-            // Fallback to client-side generation
             if (typeof QRCode === 'undefined') {
-                console.error('QRCode is not defined and no server QR provided');
-                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Unable to generate QR code</p>';
+                console.error('QRCode library not loaded');
+                loadingSpinner.innerHTML = '<p style="color: var(--error); padding: 20px;">QR library failed</p>';
                 return;
             }
 
             const qrData = JSON.stringify({
-                sessionId: sessionId,
-                token: token,
+                sessionId,
+                token,
                 timestamp: Date.now()
             });
 
             try {
-                const qrCodeDataUrl = await QRCode.toDataURL(qrData, {
+                const dataUrl = await QRCode.toDataURL(qrData, {
                     errorCorrectionLevel: 'M',
-                    width: 350,
+                    width: 400,
                     margin: 2,
-                    color: {
-                        dark: '#000000',
-                        light: '#FFFFFF'
-                    }
+                    color: { dark: '#000000', light: '#FFFFFF' }
                 });
 
-                document.getElementById('qrCodeImage').src = qrCodeDataUrl;
-                document.getElementById('loadingSpinner').classList.remove('active');
-                console.log('QR code generated successfully');
-            } catch (error) {
-                console.error('Error generating QR code:', error);
-                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Error generating QR: ' + error.message + '</p>';
+                qrImage.src = dataUrl;
+                loadingSpinner.classList.remove('active');
+                qrImage.classList.remove('loading');
+            } catch (err) {
+                console.error('QR generation error:', err);
+                loadingSpinner.innerHTML = `<p style="color: var(--error); padding: 20px;">${err.message}</p>`;
             }
         }
 
-        // Fetch new token from server
+        // Fetch new token
         async function fetchNewToken() {
             try {
-                console.log(`Fetching token from: /qr-attendance/session/${sessionId}/token`);
-                const response = await fetch(`/qr-attendance/session/${sessionId}/token`, {
-                    credentials: 'same-origin', // Include cookies in request
-                    headers: {
-                        'Accept': 'application/json'
-                    }
+                qrImage.classList.add('loading');
+                loadingSpinner.classList.add('active');
+
+                const res = await fetch(`/qr-attendance/session/${sessionId}/token`, {
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
                 });
-                
-                console.log('Response status:', response.status);
-                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
-                
-                // Check if response is HTML (login redirect)
-                const contentType = response.headers.get('content-type');
+
+                const contentType = res.headers.get('content-type');
                 if (contentType && contentType.includes('text/html')) {
-                    console.error('Received HTML instead of JSON - probably redirected to login');
-                    document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Session expired. Please <a href="/login">login again</a>.</p>';
+                    console.error('Redirected to login (HTML response)');
                     clearIntervals();
+                    loadingSpinner.innerHTML = '<p style="color: var(--error); padding: 20px;">Session expired. <a href="/login">Login again</a>.</p>';
                     return;
                 }
-                
-                const data = await response.json();
-                console.log('Response data:', data);
+
+                const data = await res.json();
 
                 if (data.success) {
                     currentToken = data.token;
-                    // Use server-generated QR code if available
                     await generateQRCode(data.token, data.qrCodeDataUrl);
-                    console.log('New token generated:', data.token.substring(0, 8) + '...');
+                    
+                    // Update scan count if changed
+                    const newCount = data.scanCount || lastScanCount;
+                    if (newCount > lastScanCount) {
+                        scanCountEl.textContent = newCount;
+                        scanCountEl.classList.add('bump');
+                        setTimeout(() => scanCountEl.classList.remove('bump'), 400);
+                        lastScanCount = newCount;
+                    }
                 } else {
-                    console.error('Failed to fetch token:', data.message);
+                    console.error('Token fetch failed:', data.message);
                     if (data.message.includes('expired') || data.message.includes('ended')) {
                         clearIntervals();
                         showSessionExpired();
                     } else {
-                        document.getElementById('loadingSpinner').innerHTML = `<p style="color:red;padding:20px;">Error: ${data.message}</p>`;
+                        loadingSpinner.innerHTML = `<p style="color: var(--error); padding: 20px;">${data.message}</p>`;
                     }
                 }
-            } catch (error) {
-                console.error('Error fetching token:', error);
-                // Show error on page
-                document.getElementById('qrCodeImage').alt = 'Error loading QR code';
-                document.getElementById('loadingSpinner').innerHTML = '<p style="color:red;padding:20px;">Failed to load QR code. Check console for details.</p>';
+            } catch (err) {
+                console.error('Token fetch error:', err);
+                loadingSpinner.innerHTML = '<p style="color: var(--error); padding: 20px;">Failed to load QR</p>';
             }
         }
 
-        // Start countdown timer
+        // Countdown timer with ring animation
         function startCountdown() {
             countdown = rotationSeconds;
-            document.getElementById('countdown').textContent = countdown;
+            countdownEl.textContent = countdown;
 
             countdownInterval = setInterval(() => {
                 countdown--;
-                document.getElementById('countdown').textContent = countdown;
+                countdownEl.textContent = countdown;
+
+                // Update ring progress
+                const progress = countdown / rotationSeconds;
+                const offset = CIRCLE_CIRCUMFERENCE * (1 - progress);
+                countdownProgress.style.strokeDashoffset = offset;
 
                 if (countdown <= 0) {
                     countdown = rotationSeconds;
@@ -568,7 +760,7 @@
             }, 1000);
         }
 
-        // Update expires in timer
+        // Update expires timer
         function updateExpiresTimer() {
             expiresInterval = setInterval(() => {
                 const now = new Date();
@@ -582,7 +774,7 @@
 
                 const minutes = Math.floor(diff / 60000);
                 const seconds = Math.floor((diff % 60000) / 1000);
-                document.getElementById('expiresIn').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                expiresInEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
             }, 1000);
         }
 
@@ -593,42 +785,37 @@
             if (expiresInterval) clearInterval(expiresInterval);
         }
 
-        // Show session expired message
+        // Show session expired
         function showSessionExpired() {
-            const statusBadge = document.getElementById('statusBadge');
-            statusBadge.className = 'status-badge expired';
-            statusBadge.innerHTML = '<i class="fas fa-times-circle"></i> Session Expired';
-            
-            document.getElementById('qrCodeImage').style.opacity = '0.3';
-            document.getElementById('countdown').textContent = '0';
-            
+            statusPill.className = 'status-pill expired';
+            statusPill.innerHTML = '<i class="fas fa-times-circle"></i> <span>Expired</span>';
+            qrImage.style.opacity = '0.3';
+            countdownEl.textContent = '0';
             alert('This attendance session has expired.');
         }
 
-        // Note: Session will auto-expire after 45 seconds of no heartbeat
-        // No need for beforeunload - heartbeat system handles it
-
         // Initialize
         async function init() {
-            console.log('Initializing rotating QR code system...');
-            console.log('Session will auto-expire if page is closed for 45+ seconds');
+            console.log('Initializing QR attendance system...');
             
-            // Fetch first token immediately
+            // Set initial ring state
+            countdownProgress.style.strokeDasharray = CIRCLE_CIRCUMFERENCE;
+            countdownProgress.style.strokeDashoffset = 0;
+
+            // Fetch first token
             await fetchNewToken();
             
-            // Start countdown
+            // Start timers
             startCountdown();
-            
-            // Start expires timer
             updateExpiresTimer();
             
-            // Refresh token every N seconds (this also acts as heartbeat)
+            // Refresh token (also acts as heartbeat)
             refreshInterval = setInterval(fetchNewToken, rotationSeconds * 1000);
             
-            console.log('QR code will refresh every', rotationSeconds, 'seconds');
+            console.log(`QR refreshes every ${rotationSeconds}s`);
         }
 
-        // Start on page load
+        // Start
         init();
     </script>
 </body>
