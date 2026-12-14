@@ -1,705 +1,539 @@
-<%- include('../partials/head') %>
+<% const title = 'Reports'; const currentPage = 'reports'; %>
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head', { title }) %>
 <body>
-    <%- include('../partials/navbar') %>
-    
-    <div class="dashboard-container">
-        <%- include('../partials/sidebar') %>
-        
-        <main class="main-content">
-            <div class="content-header">
-                <div>
-                    <h1>Reports Dashboard</h1>
-                    <p class="text-muted">Generate and view attendance reports</p>
-                </div>
-            </div>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar', { currentPage }) %>
 
-            <div class="reports-grid">
-                <div class="report-card">
-                    <div class="report-icon" style="background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);">
-                        <i class="fas fa-user-times"></i>
-                    </div>
-                    <div class="report-content">
-                        <h3>Defaulters Report</h3>
-                        <p>Students below minimum attendance threshold</p>
-                        <a href="/reports/defaulters" class="btn btn-primary btn-block">
-                            <i class="fas fa-chart-line"></i> View Defaulters
-                        </a>
-                    </div>
-                </div>
-
-                <div class="report-card">
-                    <div class="report-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                        <i class="fas fa-file-excel"></i>
-                    </div>
-                    <div class="report-content">
-                        <h3>Excel Export</h3>
-                        <p>Export attendance data to Excel format</p>
-                        <button class="btn btn-success btn-block" id="showExportModalBtn">
-                            <i class="fas fa-download"></i> Export to Excel
-                        </button>
-                    </div>
-                </div>
-
-                <div class="report-card">
-                    <div class="report-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                        <i class="fas fa-file-pdf"></i>
-                    </div>
-                    <div class="report-content">
-                        <h3>PDF Reports</h3>
-                        <p>Generate PDF attendance reports</p>
-                        <button class="btn btn-danger btn-block" id="showPdfModalBtn">
-                            <i class="fas fa-file-pdf"></i> Generate PDF
-                        </button>
-                    </div>
-                </div>
-
-                <div class="report-card">
-                    <div class="report-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-                        <i class="fas fa-chart-bar"></i>
-                    </div>
-                    <div class="report-content">
-                        <h3>Analytics</h3>
-                        <p>View detailed attendance analytics</p>
-                        <a href="/analytics" class="btn btn-info btn-block">
-                            <i class="fas fa-chart-pie"></i> View Analytics
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h3>Class-wise Reports</h3>
-                </div>
-                <div class="card-body">
-                    <% if (classes.length === 0) { %>
-                        <div class="empty-state">
-                            <i class="fas fa-folder-open"></i>
-                            <h3>No classes found</h3>
-                            <p>Create a class to generate reports</p>
-                        </div>
-                    <% } else { %>
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Class Name</th>
-                                        <th>Subject</th>
-                                        <th>Branch</th>
-                                        <th>Students</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <% classes.forEach(classItem => { %>
-                                        <tr>
-                                            <td><strong><%= classItem.CLASSNAME %></strong></td>
-                                            <td><%= classItem.SUBJECT %></td>
-                                            <td><span class="badge badge-info"><%= classItem.BRANCH %></span></td>
-                                            <td><span class="badge badge-secondary badge-lg"><%= classItem.STUDENTCOUNT || 0 %></span></td>
-                                            <td>
-                                                <div class="btn-group">
-                                                    <a href="/reports/class/<%= classItem.CLASS_ID %>" class="btn btn-sm btn-primary">
-                                                        <i class="fas fa-eye"></i> View
-                                                    </a>
-                                                    <button class="btn btn-sm btn-success export-class-excel" data-class-id="<%= classItem.CLASS_ID %>">
-                                                        <i class="fas fa-file-excel"></i> Excel
-                                                    </button>
-                                                    <button class="btn btn-sm btn-danger export-class-pdf" data-class-id="<%= classItem.CLASS_ID %>">
-                                                        <i class="fas fa-file-pdf"></i> PDF
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <% }); %>
-                                </tbody>
-                            </table>
-                        </div>
-                    <% } %>
-                </div>
-            </div>
-        </main>
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1>Reports Dashboard</h1>
+            <p class="page-subtitle">Generate and view attendance reports</p>
+        </div>
     </div>
 
-    <!-- Export Modal -->
-    <div class="modal" id="exportModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Export Options</h3>
-                <button class="close-modal" id="closeModalBtn">&times;</button>
+    <!-- Report Type Cards -->
+    <div class="report-types-grid">
+        <div class="report-type-card">
+            <div class="report-type-card__icon" style="background: var(--danger-bg); color: var(--danger);">
+                <i class="fas fa-user-times"></i>
             </div>
-            <div class="modal-body">
-                <form id="exportForm">
-                    <div class="form-group">
-                        <label>Select Class</label>
-                        <select class="form-control" id="exportClassId" required>
-                            <option value="">Choose a class...</option>
-                            <% classes.forEach(classItem => { %>
-                                <option value="<%= classItem.CLASS_ID %>"><%= classItem.CLASSNAME %> - <%= classItem.SUBJECT %></option>
-                            <% }); %>
-                        </select>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Start Date</label>
-                                <input type="date" class="form-control" id="exportStartDate">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>End Date</label>
-                                <input type="date" class="form-control" id="exportEndDate">
-                            </div>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block">
-                        <i class="fas fa-download"></i> Export
-                    </button>
-                </form>
+            <div class="report-type-card__content">
+                <h3 class="report-type-card__title">Defaulters Report</h3>
+                <p class="report-type-card__text">Students below minimum attendance threshold</p>
+                <a href="/reports/defaulters" class="btn btn-primary btn-block">
+                    <i class="fas fa-chart-line"></i>
+                    <span>View Defaulters</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="report-type-card">
+            <div class="report-type-card__icon" style="background: var(--success-bg); color: var(--success);">
+                <i class="fas fa-file-excel"></i>
+            </div>
+            <div class="report-type-card__content">
+                <h3 class="report-type-card__title">Excel Export</h3>
+                <p class="report-type-card__text">Export attendance data to Excel format</p>
+                <button class="btn btn-success btn-block" onclick="showExportModal()">
+                    <i class="fas fa-download"></i>
+                    <span>Export to Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="report-type-card">
+            <div class="report-type-card__icon" style="background: var(--warning-bg); color: var(--warning-ink);">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="report-type-card__content">
+                <h3 class="report-type-card__title">PDF Reports</h3>
+                <p class="report-type-card__text">Generate PDF attendance reports</p>
+                <button class="btn btn-secondary btn-block" onclick="showExportModal()">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Generate PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="report-type-card">
+            <div class="report-type-card__icon" style="background: var(--info-bg); color: var(--info);">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="report-type-card__content">
+                <h3 class="report-type-card__title">Analytics</h3>
+                <p class="report-type-card__text">View detailed attendance analytics</p>
+                <a href="/analytics" class="btn btn-primary btn-block">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>View Analytics</span>
+                </a>
             </div>
         </div>
     </div>
 
-    <style>
-        .reports-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
+    <!-- Class-wise Reports -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Class-wise Reports</h3>
+            <p class="card-header__subtitle">Export reports for individual classes</p>
+        </div>
+        <div class="card-body">
+            <% if (classes.length === 0) { %>
+                <div class="empty-state">
+                    <div class="empty-state__icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <div class="empty-state__title">No classes found</div>
+                    <div class="empty-state__text">Create a class to generate reports</div>
+                    <% if (['admin', 'teacher', 'hod'].includes(user.ROLE)) { %>
+                        <a href="/class/create" class="btn btn-primary" style="margin-top: var(--s-4);">
+                            <i class="fas fa-plus"></i> Create Class
+                        </a>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class Name</th>
+                                <th>Subject</th>
+                                <th>Branch</th>
+                                <th>Students</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% classes.forEach(classItem => { %>
+                                <tr>
+                                    <td class="data-table__cell-primary"><%= classItem.CLASSNAME %></td>
+                                    <td><%= classItem.SUBJECT %></td>
+                                    <td><span class="badge"><%= classItem.BRANCH %></span></td>
+                                    <td><strong><%= classItem.STUDENTCOUNT || 0 %></strong></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="/reports/class/<%= classItem.CLASS_ID %>" class="btn btn-sm btn-ghost">
+                                                <i class="fas fa-eye"></i>
+                                                <span class="btn-text">View</span>
+                                            </a>
+                                            <button class="btn btn-sm btn-success" onclick="exportClassExcel(<%= classItem.CLASS_ID %>)">
+                                                <i class="fas fa-file-excel"></i>
+                                                <span class="btn-text">Excel</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-secondary" onclick="exportClassPDF(<%= classItem.CLASS_ID %>)">
+                                                <i class="fas fa-file-pdf"></i>
+                                                <span class="btn-text">PDF</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</main>
 
-        .report-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+<!-- Export Modal -->
+<div class="modal" id="exportModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>Export Options</h3>
+            <button class="btn-icon" onclick="closeExportModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="exportForm" onsubmit="handleExport(event)">
+                <div class="form-group">
+                    <label class="form-label">Select Class</label>
+                    <select class="form-select" id="exportClassId" required>
+                        <option value="">Choose a class...</option>
+                        <% classes.forEach(classItem => { %>
+                            <option value="<%= classItem.CLASS_ID %>"><%= classItem.CLASSNAME %> - <%= classItem.SUBJECT %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" id="exportStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" id="exportEndDate">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
 
-        .report-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-        }
+<%- include('../partials/footer') %>
 
-        .report-icon {
-            height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-            color: white;
-        }
+<style>
+/* Reports page specific styles - fully responsive */
+.page-subtitle {
+    font-size: var(--fs-lg);
+    color: var(--muted);
+    margin-top: var(--s-2);
+}
 
-        .report-content {
-            padding: 1.5rem;
-        }
+.report-types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--s-5);
+    margin-bottom: var(--s-6);
+}
 
-        .report-content h3 {
-            font-size: 1.25rem;
-            margin-bottom: 0.5rem;
-            color: #2c3e50;
-        }
+.report-type-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--e1);
+    transition: all var(--dur-fast) var(--ease-out);
+}
 
-        .report-content p {
-            color: #7f8c8d;
-            margin-bottom: 1rem;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+.report-type-card:hover {
+    box-shadow: var(--e2);
+    transform: translateY(-2px);
+}
 
-        /* Table styling */
-        .table {
-            width: 100%;
-            margin-bottom: 0;
-        }
+.report-type-card__icon {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+}
 
-        .table thead th {
-            padding: 16px 20px;
-            font-weight: 600;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #5a6c7d;
-            background-color: #f8f9fa;
-            border-bottom: 2px solid #dee2e6;
-            white-space: nowrap;
-        }
+.report-type-card__content {
+    padding: var(--s-5);
+}
 
-        .table tbody td {
-            padding: 20px;
-            vertical-align: middle;
-            font-size: 14px;
-            border-bottom: 1px solid #f0f0f0;
-            line-height: 1.6;
-        }
+.report-type-card__title {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 var(--s-2) 0;
+}
 
-        .table tbody tr {
-            transition: background-color 0.2s ease;
-        }
+.report-type-card__text {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin: 0 0 var(--s-4) 0;
+    line-height: 1.5;
+}
 
-        .table tbody tr:hover {
-            background-color: #f8f9fa;
-        }
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
 
-        .table tbody td strong {
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 15px;
-        }
+.card-header__subtitle {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin-top: var(--s-1);
+}
 
-        /* Badge styling */
-        .badge {
-            padding: 6px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            border-radius: 6px;
-            display: inline-block;
-            text-align: center;
-        }
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
 
-        .badge-lg {
-            padding: 8px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            min-width: 60px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
 
-        .badge-info {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
+.data-table thead th {
+    padding: var(--s-4) var(--s-4);
+    text-align: left;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+}
 
-        .badge-secondary {
-            background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);
-            color: white;
-        }
+.data-table tbody td {
+    padding: var(--s-4) var(--s-4);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-sm);
+    color: var(--ink);
+}
 
-        /* Button group */
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+.data-table tbody tr:hover {
+    background: var(--bg);
+}
 
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 500;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-            white-space: nowrap;
-        }
+.data-table__cell-primary {
+    font-weight: 600;
+    color: var(--ink);
+}
 
-        .btn-sm {
-            padding: 10px 16px;
-            font-size: 14px;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            font-weight: 500;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+.action-buttons {
+    display: flex;
+    gap: var(--s-2);
+    flex-wrap: wrap;
+}
 
-        .btn-sm:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
+.btn-text {
+    display: inline;
+}
 
-        .btn-sm:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+.btn-success {
+    background: #15803D;
+    color: white;
+}
 
-        .btn-block {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
+.btn-success:hover {
+    background: #166534;
+}
 
-        .btn-primary {
-            background: linear-gradient(135deg, #0F766E 0%, #0F766E 100%);
-            color: white;
-        }
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 31, 42, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-4);
+    overflow-y: auto;
+}
 
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
-        }
+.modal.show {
+    display: flex;
+}
 
-        .btn-success {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-        }
+.modal-dialog {
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    box-shadow: var(--e3);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalSlideIn var(--dur-base) var(--ease-out);
+}
 
-        .btn-success:hover {
-            background: linear-gradient(135deg, #218838 0%, #1aa179 100%);
-        }
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
 
-        .btn-danger {
-            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
-            color: white;
-        }
+.modal-header {
+    padding: var(--s-5);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        .btn-danger:hover {
-            background: linear-gradient(135deg, #c82333 0%, #d62c1a 100%);
-        }
+.modal-header h3 {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+}
 
-        .btn-info {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
+.modal-body {
+    padding: var(--s-5);
+}
 
-        .btn-info:hover {
-            background: linear-gradient(135deg, #3d8fd8 0%, #00d4e0 100%);
-        }
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+}
 
-        /* Card styling */
-        .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
+/* Responsive breakpoints */
+@media (max-width: 1024px) {
+    .report-types-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--s-4);
+    }
+}
 
-        .card-header {
-            padding: 20px 24px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-        }
+@media (max-width: 768px) {
+    .page-header h1 {
+        font-size: var(--fs-2xl);
+    }
 
-        .card-header h3 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
-        }
+    .report-types-grid {
+        grid-template-columns: 1fr;
+        gap: var(--s-4);
+    }
 
-        .card-body {
-            padding: 24px;
-        }
+    .report-type-card__icon {
+        height: 80px;
+        font-size: 36px;
+    }
 
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-        }
+    .report-type-card__content {
+        padding: var(--s-4);
+    }
 
-        .empty-state i {
-            font-size: 64px;
-            margin-bottom: 20px;
-            opacity: 0.3;
-            color: #7f8c8d;
-        }
+    .table-responsive {
+        margin: 0 calc(var(--s-4) * -1);
+        padding: 0 var(--s-4);
+    }
 
-        .empty-state h3 {
-            margin-bottom: 10px;
-            color: #2c3e50;
-            font-size: 20px;
-        }
+    .data-table thead th,
+    .data-table tbody td {
+        padding: var(--s-3);
+    }
 
-        .empty-state p {
-            color: #7f8c8d;
-            font-size: 14px;
-        }
+    .action-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
 
-        /* Modal styling */
-        .modal {
+    .action-buttons .btn {
+        width: 100%;
+    }
+
+    .btn-text {
+        display: inline;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: var(--s-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header h1 {
+        font-size: var(--fs-xl);
+    }
+
+    .page-subtitle {
+        font-size: var(--fs-md);
+    }
+
+    .report-type-card__title {
+        font-size: var(--fs-md);
+    }
+
+    .modal-dialog {
+        max-width: 100%;
+        margin: 0;
+        border-radius: var(--r-lg);
+    }
+
+    .modal-header,
+    .modal-body {
+        padding: var(--s-4);
+    }
+
+    /* Hide text on very small screens, show icon only */
+    @media (max-width: 360px) {
+        .btn-text {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
         }
 
-        .modal.show {
-            display: flex;
+        .action-buttons .btn {
+            padding: var(--s-2);
         }
+    }
+}
+</style>
 
-        .modal-content {
-            background: white;
-            border-radius: 12px;
-            max-width: 500px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
+<script>
+function showExportModal() {
+    document.getElementById('exportModal').classList.add('show');
+}
 
-        .modal-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+function closeExportModal() {
+    document.getElementById('exportModal').classList.remove('show');
+}
 
-        .modal-header h3 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
-        }
+function closeModalOnBackdrop(event) {
+    if (event.target.id === 'exportModal') {
+        closeExportModal();
+    }
+}
 
-        .close-modal {
-            background: none;
-            border: none;
-            font-size: 28px;
-            cursor: pointer;
-            color: #7f8c8d;
-            line-height: 1;
-            padding: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
+function exportClassExcel(classId) {
+    window.location.href = `/reports/class-export/${classId}`;
+    showToast('Exporting class data to Excel...', 'info');
+}
 
-        .close-modal:hover {
-            background: #f8f9fa;
-            color: #2c3e50;
-        }
+function exportClassPDF(classId) {
+    window.location.href = `/reports/class-pdf/${classId}`;
+    showToast('Generating class PDF report...', 'info');
+}
 
-        .modal-body {
-            padding: 24px;
-        }
+function handleExport(event) {
+    event.preventDefault();
+    
+    const classId = document.getElementById('exportClassId').value;
+    const startDate = document.getElementById('exportStartDate').value;
+    const endDate = document.getElementById('exportEndDate').value;
+    
+    if (!classId) {
+        showToast('Please select a class', 'error');
+        return;
+    }
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+    let url = `/reports/class-export/${classId}`;
+    if (startDate && endDate) {
+        url += `?startDate=${startDate}&endDate=${endDate}`;
+    }
+    
+    window.location.href = url;
+    closeExportModal();
+    showToast('Exporting data...', 'info');
+}
 
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #2c3e50;
-            font-size: 14px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
-            font-size: 14px;
-            transition: border-color 0.2s;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: #0F766E;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .row {
-            display: flex;
-            gap: 16px;
-            margin: 0 -8px;
-        }
-
-        .col-md-6 {
-            flex: 1;
-            padding: 0 8px;
-        }
-
-        .mt-4 {
-            margin-top: 2rem;
-        }
-
-        /* Toast notifications */
-        .toast-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .toast {
-            background: white;
-            padding: 16px 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 300px;
-            opacity: 0;
-            transform: translateX(400px);
-            transition: all 0.3s ease;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .toast i {
-            font-size: 20px;
-        }
-
-        .toast-success {
-            border-left: 4px solid #28a745;
-        }
-
-        .toast-success i {
-            color: #28a745;
-        }
-
-        .toast-error {
-            border-left: 4px solid #dc3545;
-        }
-
-        .toast-error i {
-            color: #dc3545;
-        }
-
-        .toast-info {
-            border-left: 4px solid #17a2b8;
-        }
-
-        .toast-info i {
-            color: #17a2b8;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .reports-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .btn-group {
-                flex-direction: column;
-            }
-
-            .row {
-                flex-direction: column;
-            }
-        }
-    </style>
-
-    <script>
-        // Toast notification function
-        function showToast(message, type = 'info') {
-            let toastContainer = document.querySelector('.toast-container');
-            if (!toastContainer) {
-                toastContainer = document.createElement('div');
-                toastContainer.className = 'toast-container';
-                document.body.appendChild(toastContainer);
-            }
-
-            const toast = document.createElement('div');
-            toast.className = `toast toast-${type}`;
-            toast.innerHTML = `
-                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-                <span>${message}</span>
-            `;
-            
-            toastContainer.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 10);
-
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            // Show Export Modal button
-            const showExportModalBtn = document.getElementById('showExportModalBtn');
-            const showPdfModalBtn = document.getElementById('showPdfModalBtn');
-            const closeModalBtn = document.getElementById('closeModalBtn');
-            const exportModal = document.getElementById('exportModal');
-
-            if (showExportModalBtn) {
-                showExportModalBtn.addEventListener('click', function() {
-                    exportModal.classList.add('show');
-                });
-            }
-
-            if (showPdfModalBtn) {
-                showPdfModalBtn.addEventListener('click', function() {
-                    exportModal.classList.add('show');
-                });
-            }
-
-            if (closeModalBtn) {
-                closeModalBtn.addEventListener('click', function() {
-                    exportModal.classList.remove('show');
-                });
-            }
-
-            // Close modal on background click
-            if (exportModal) {
-                exportModal.addEventListener('click', function(e) {
-                    if (e.target.id === 'exportModal') {
-                        exportModal.classList.remove('show');
-                    }
-                });
-            }
-
-            // Export class Excel buttons
-            document.querySelectorAll('.export-class-excel').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    const classId = this.dataset.classId;
-                    window.location.href = `/reports/class-export/${classId}`;
-                    showToast('Exporting class data to Excel...', 'info');
-                });
-            });
-
-            // Export class PDF buttons
-            document.querySelectorAll('.export-class-pdf').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    const classId = this.dataset.classId;
-                    window.location.href = `/reports/class-pdf/${classId}`;
-                    showToast('Generating class PDF report...', 'info');
-                });
-            });
-
-            // Export form submit
-            const exportForm = document.getElementById('exportForm');
-            if (exportForm) {
-                exportForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const classId = document.getElementById('exportClassId').value;
-                    const startDate = document.getElementById('exportStartDate').value;
-                    const endDate = document.getElementById('exportEndDate').value;
-                    
-                    if (!classId) {
-                        showToast('Please select a class', 'error');
-                        return;
-                    }
-
-                    let url = `/reports/class-export/${classId}`;
-                    if (startDate && endDate) {
-                        url += `?startDate=${startDate}&endDate=${endDate}`;
-                    }
-                    
-                    window.location.href = url;
-                    exportModal.classList.remove('show');
-                    showToast('Exporting data...', 'info');
-                });
-            }
-        });
-    </script>
-
-    <%- include('../partials/footer') %>
+// Toast function (uses main.js if available)
+function showToast(message, type = 'info') {
+    if (typeof window.showFlashMessage === 'function') {
+        window.showFlashMessage(message, type);
+        return;
+    }
+    
+    // Fallback toast
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: var(--surface);
+        padding: var(--s-4);
+        border-radius: var(--r-md);
+        box-shadow: var(--e3);
+        border-left: 3px solid ${type === 'success' ? 'var(--success)' : type === 'error' ? '#DC2626' : 'var(--info)'};
+        z-index: 9999;
+        animation: slideIn 0.3s ease-out;
+    `;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
 </body>
 </html>
