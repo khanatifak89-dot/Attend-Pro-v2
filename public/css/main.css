@@ -324,7 +324,7 @@ img {
 .navbar-actions {
     display: flex;
     align-items: center;
-    gap: var(--s-2);
+    gap: var(--s-4);gap: var(--s-3);
 }
 
 .navbar-btn {
@@ -795,7 +795,7 @@ img {
     justify-content: space-between;
     padding: 16px;
     border-radius: 8px;
-    background: var(--gray-50);
+    background: transparent !important;
     transition: var(--transition);
     border: 1px solid var(--border);
 }

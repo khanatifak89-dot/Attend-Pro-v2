@@ -293,6 +293,7 @@
 .card-body,
 .glass-card-body {
     padding: var(--s-5);
+    background: transparent !important;
 }
 
 .card-footer,
