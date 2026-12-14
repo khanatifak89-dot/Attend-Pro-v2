@@ -21,7 +21,7 @@ const currentPage = 'dashboard';
     <div class="stats-grid">
         <% if (['admin', 'principal'].includes(user.ROLE)) { %>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--primary-bg); color: var(--primary);">
+                <div class="stat-card__icon stat-card__icon--primary">
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="stat-card__content">
@@ -30,7 +30,7 @@ const currentPage = 'dashboard';
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--success-bg); color: var(--success);">
+                <div class="stat-card__icon stat-card__icon--success">
                     <i class="fas fa-chalkboard"></i>
                 </div>
                 <div class="stat-card__content">
@@ -39,7 +39,7 @@ const currentPage = 'dashboard';
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--info-bg); color: var(--info);">
+                <div class="stat-card__icon stat-card__icon--info">
                     <i class="fas fa-user-graduate"></i>
                 </div>
                 <div class="stat-card__content">
@@ -48,7 +48,7 @@ const currentPage = 'dashboard';
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--warning-bg); color: var(--warning-ink);">
+                <div class="stat-card__icon stat-card__icon--warning">
                     <i class="fas fa-calendar-check"></i>
                 </div>
                 <div class="stat-card__content">
@@ -58,7 +58,7 @@ const currentPage = 'dashboard';
             </div>
         <% } else if (user.ROLE === 'teacher' || user.ROLE === 'hod') { %>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--primary-bg); color: var(--primary);">
+                <div class="stat-card__icon stat-card__icon--primary">
                     <i class="fas fa-chalkboard"></i>
                 </div>
                 <div class="stat-card__content">
@@ -67,7 +67,7 @@ const currentPage = 'dashboard';
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--success-bg); color: var(--success);">
+                <div class="stat-card__icon stat-card__icon--success">
                     <i class="fas fa-user-graduate"></i>
                 </div>
                 <div class="stat-card__content">
@@ -76,7 +76,7 @@ const currentPage = 'dashboard';
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-card__icon" style="background: var(--info-bg); color: var(--info);">
+                <div class="stat-card__icon stat-card__icon--info">
                     <i class="fas fa-calendar-check"></i>
                 </div>
                 <div class="stat-card__content">
@@ -211,6 +211,26 @@ const currentPage = 'dashboard';
     justify-content: center;
     font-size: 24px;
     flex-shrink: 0;
+}
+
+.stat-card__icon--primary {
+    background: var(--primary-bg);
+    color: var(--primary);
+}
+
+.stat-card__icon--success {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.stat-card__icon--info {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.stat-card__icon--warning {
+    background: var(--warning-bg);
+    color: var(--warning-ink);
 }
 
 .stat-card__content {

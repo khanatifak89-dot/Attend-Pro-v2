@@ -24,12 +24,24 @@
     --success: #15803D;
     --success-bg: #DCFCE7;
     --success-ink: #166534;
+    --success-border: #BBF7D0;
     --danger: #B91C1C;
     --danger-bg: #FEE2E2;
     --danger-ink: #991B1B;
+    --danger-border: #FECACA;
+    --warning: #D97706;
     --warning-bg: #FEF3C7;
     --warning-ink: #92400E;
+    --warning-border: #FDE68A;
     --info: #0369A1;
+    --info-bg: #E0F2FE;
+    --info-ink: #075985;
+    --info-border: #BAE6FD;
+    --primary-bg: #F0FDFA;
+    --error: #DC2626;
+    --error-hover: #B91C1C;
+    --success-text: #15803D;
+    --error-text: #B91C1C;
     
     /* Semantic */
     --primary: var(--teal-700);

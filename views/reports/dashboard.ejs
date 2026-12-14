@@ -17,7 +17,7 @@
     <!-- Report Type Cards -->
     <div class="report-types-grid">
         <div class="report-type-card">
-            <div class="report-type-card__icon" style="background: var(--danger-bg); color: var(--danger);">
+            <div class="report-type-card__icon report-type-card__icon--danger">
                 <i class="fas fa-user-times"></i>
             </div>
             <div class="report-type-card__content">
@@ -31,7 +31,7 @@
         </div>
 
         <div class="report-type-card">
-            <div class="report-type-card__icon" style="background: var(--success-bg); color: var(--success);">
+            <div class="report-type-card__icon report-type-card__icon--success">
                 <i class="fas fa-file-excel"></i>
             </div>
             <div class="report-type-card__content">
@@ -45,7 +45,7 @@
         </div>
 
         <div class="report-type-card">
-            <div class="report-type-card__icon" style="background: var(--warning-bg); color: var(--warning-ink);">
+            <div class="report-type-card__icon report-type-card__icon--warning">
                 <i class="fas fa-file-pdf"></i>
             </div>
             <div class="report-type-card__content">
@@ -59,7 +59,7 @@
         </div>
 
         <div class="report-type-card">
-            <div class="report-type-card__icon" style="background: var(--info-bg); color: var(--info);">
+            <div class="report-type-card__icon report-type-card__icon--info">
                 <i class="fas fa-chart-bar"></i>
             </div>
             <div class="report-type-card__content">
@@ -214,6 +214,31 @@
     align-items: center;
     justify-content: center;
     font-size: 48px;
+}
+
+.report-type-card__icon--primary {
+    background: var(--primary-bg);
+    color: var(--primary);
+}
+
+.report-type-card__icon--success {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.report-type-card__icon--info {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.report-type-card__icon--warning {
+    background: var(--warning-bg);
+    color: var(--warning-ink);
+}
+
+.report-type-card__icon--danger {
+    background: var(--danger-bg);
+    color: var(--danger);
 }
 
 .report-type-card__content {
